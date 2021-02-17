@@ -1,0 +1,97 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IctSkCommon
+{
+    public class DatabaseInfo
+    {
+        public enum DB_Type
+        {
+            ORACLE,
+            MS_SQL,
+            TIBERO,
+            MY_SQL,
+            MARIA_DB,
+            POSTGRESQL,
+        };
+
+        public String DBIP { set; get; }
+        public String DBName { set; get; }
+        public String DBUser { set; get; }
+        public String DBPwd { set; get; }
+        public String DBPort { set; get; }
+        public DB_Type DBType { set; get; }
+
+        public DatabaseInfo()
+        {
+            DBIP = "127.0.0.1";
+            DBName = "dfs";
+            DBUser = "root";
+            DBPwd = "********";
+            DBPort = "3306";
+            DBType = DB_Type.MY_SQL;
+        }
+
+        public void LoadDBInfo()
+        {
+            DBIP = (AppConfiguration.GetAppConfig("DB_IP") == null ? DBIP : AppConfiguration.GetAppConfig("DB_IP"));
+            DBName = (AppConfiguration.GetAppConfig("DB_Name") == null ? DBName : AppConfiguration.GetAppConfig("DB_Name"));
+            DBUser = AppConfiguration.GetAppConfig("DB_User") == null ? DBUser : AppConfiguration.GetAppConfig("DB_User");
+            DBPwd = AppConfiguration.GetAppConfig("DB_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig("DB_Pwd");
+            DBPort = AppConfiguration.GetAppConfig("DB_Port") == null ? DBPort : AppConfiguration.GetAppConfig("DB_Port");
+            String dbType = AppConfiguration.GetAppConfig("DB_Type");
+
+            if (dbType != null)
+                Enum.TryParse(dbType, out DB_Type DBType);
+        }
+
+        public void SaveDBInfo()
+        {
+            AppConfiguration.SetAppConfig("DB_IP", DBIP);
+            AppConfiguration.SetAppConfig("DB_Name", DBName);
+            AppConfiguration.SetAppConfig("DB_User", DBUser);
+            AppConfiguration.SetAppConfig("DB_Pwd", DBPwd);
+            AppConfiguration.SetAppConfig("DB_Port", DBPort);
+            AppConfiguration.SetAppConfig("DB_Type", DBType.ToString());
+        }
+
+        public String GetConnectString()
+        {
+            String ret = String.Empty;
+
+            switch (DBType)
+            {
+                case DB_Type.TIBERO:
+                    {
+                        ret = $"Provider=tbprov.Tbprov; Location={DBIP},{DBPort};";
+                        ret += $" Data Source={DBName};User ID={DBUser};Password={DBPwd}";
+                    }
+                    break;
+                case DB_Type.ORACLE:
+                    {
+                        ret = $"Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=";
+                        ret += $"(PROTOCOL=TCP)(HOST={DBIP})(PORT={DBPort})))";
+                        ret += $"(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME={DBName})));";
+                        ret += $"User ID={DBUser};Password={DBPwd};Connection Timeout=30;";
+                    }
+                    break;
+                case DB_Type.POSTGRESQL:
+                    {
+                        ret = $"Server={DBIP};Port={DBPort};User Id={DBUser};Password={DBPwd};Database={DBName};";
+                    }
+                    break;
+                case DB_Type.MY_SQL:
+                case DB_Type.MARIA_DB:
+                    {
+                        ret = $"server={DBIP};port={DBPort};user={DBUser};password={DBPwd};database={DBName};persistsecurityinfo=True;SslMode=none;";
+                    }
+                    break;
+            }
+
+            return ret;
+        }
+    }
+}
