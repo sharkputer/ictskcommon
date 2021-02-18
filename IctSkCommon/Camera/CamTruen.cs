@@ -13,12 +13,12 @@ namespace IctSkCommon.Camera
             Maker = CameraMaker.Truen;
         }
 
-        public override void Connect()
+        public override void Start()
         {
 
         }
 
-        public override void Disconnect()
+        public override void Stop()
         {
 
         }

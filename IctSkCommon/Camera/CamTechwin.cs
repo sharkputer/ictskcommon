@@ -14,12 +14,12 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override void Connect()
+        public override void Start()
         {
 
         }
 
-        public override void Disconnect()
+        public override void Stop()
         {
 
         }

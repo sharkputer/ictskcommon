@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using log4net;
 
 namespace IctSkCommon.Camera
 {
@@ -25,6 +26,9 @@ namespace IctSkCommon.Camera
 
     public abstract class CameraBase
     {
+        // Log
+        protected readonly ILog log = LogManager.GetLogger(typeof(CameraBase));
+
         public int Idx { set; get; }
         public string IP { get; set; }
         public int Port { get; set; }
@@ -36,6 +40,11 @@ namespace IctSkCommon.Camera
         public int ProxyIdx { get; set; }
         public int GroupIdx { get; set; }
         public string Desc { get; set; }
+
+        //==============================================================================
+        // [2021-02-18, By Pointor] -  Ext
+        //==============================================================================
+        public DateTime LastRecvTime { set; get; }
 
         public CameraBase()
         {
@@ -57,8 +66,9 @@ namespace IctSkCommon.Camera
             this.Desc = desc;
         }
 
-        public abstract void Connect();
-        public abstract void Disconnect();
+        public abstract void Start();
+        public abstract void Stop();
+
         public abstract String GetSnapshotUrl();
         public abstract String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream);
     }
