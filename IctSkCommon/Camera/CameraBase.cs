@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using log4net;
@@ -22,6 +24,30 @@ namespace IctSkCommon.Camera
         MainStream,
         SubStream,
         ThirdStream,
+    };
+    
+    public enum PTZCommand
+    {
+        PTZ_LeftUp,
+        PTZ_Up,
+        PTZ_RightUp,
+        PTZ_Left,
+        PTZ_Right,
+        PTZ_LeftDown,
+        PTZ_Down,
+        PTZ_RightDown,
+        PTZ_Stop,
+
+        PTZ_ZoomIn,
+        PTZ_ZoomOut,
+
+        PTZ_FocusNear,
+        PTZ_FocusFar,
+        PTZ_PresetGo,
+        PTZ_PresetSet,
+        PTZ_PresetClear,
+        PTZ_Centering,
+        PTZ_AreaZoom,
     };
 
     public abstract class CameraBase
@@ -45,6 +71,7 @@ namespace IctSkCommon.Camera
         // [2021-02-18, By Pointor] -  Ext
         //==============================================================================
         public DateTime LastRecvTime { set; get; }
+        public List<ZoneInfo> EventZones = new List<ZoneInfo>();
 
         public CameraBase()
         {
@@ -64,6 +91,61 @@ namespace IctSkCommon.Camera
             this.ProxyIdx = proxy_idx;
             this.GroupIdx = group_idx;
             this.Desc = desc;
+        }
+
+        public async void SendPtzCommand(PTZCommand cmd, 
+            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
+        {
+            bool bRet = false;
+
+            try
+            {
+                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                request.Credentials = new NetworkCredential(UserID, UserPwd);
+
+                HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
+
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    bRet = true;
+                }
+                response.Close();
+                response.Dispose();
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                return;
+            }
+
+            return;
+            
+            /*
+            try
+            {
+                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+
+                using (WebClient client = new WebClient())
+                {
+                    client.Headers[HttpRequestHeader.ContentType] = "text/plane; charset=utf-8";
+                    client.OpenWriteAsync(new Uri(strUri));
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                return;
+            }
+            */
+
+        }
+
+        public virtual String MakePtzUri(PTZCommand cmd,
+            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        {
+            return "";
         }
 
         public abstract void Start();

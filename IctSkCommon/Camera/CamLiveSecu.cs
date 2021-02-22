@@ -541,9 +541,22 @@ namespace IctSkCommon.Camera
 
         public delegate void FuncRecvLPRData(DetectCarInfo detectCar);
         public FuncRecvLPRData OnRecvLPR = null;
-        
+
         #endregion
 
+        //#define LIVESECU_GEN(width, x)			 (100 * x / width)
+
+        enum LiveSecuPtz
+        {
+            LIVESECU_UP			= 0,
+            LIVESECU_DOWN		= 1,
+            LIVESECU_LEFT		= 2,
+            LIVESECU_RIGHT		= 3,
+            LIVESECU_LEFTUP		= 4,
+            LIVESECU_RIGHTDOWN	= 5,
+            LIVESECU_LEFTDOWN	= 6,
+            LIVESECU_RIGHTUP	= 7,
+        };
 
         public CamLiveSecu() : base()
         {
@@ -558,6 +571,109 @@ namespace IctSkCommon.Camera
         public override void Stop()
         {
             DisconnectLPR();
+        }
+
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        {
+            string strRet = $@"http://{IP}";
+
+            string strPanTiltCmd = "";
+            int panSpeed = 0, tiltSpeed = 0, zoomSpeed = 0;
+
+            switch (cmd)
+            {
+                case PTZCommand.PTZ_LeftUp:
+                case PTZCommand.PTZ_Up:
+                case PTZCommand.PTZ_RightUp:
+                case PTZCommand.PTZ_Left:
+                case PTZCommand.PTZ_Right:
+                case PTZCommand.PTZ_LeftDown:
+                case PTZCommand.PTZ_Down:
+                case PTZCommand.PTZ_RightDown:
+                    {
+                        if (nV1 != 0 && nV2 != 0)
+                        {
+                            panSpeed = nV1 / 10;
+                            tiltSpeed = nV2 / 10;
+                            int dir = 0;
+                            // 대각 방향
+                            if (panSpeed < 0) // left
+                            {
+                                if (tiltSpeed < 0)
+                                    dir = (int)LiveSecuPtz.LIVESECU_LEFTDOWN;
+                                else
+                                    dir = (int)LiveSecuPtz.LIVESECU_LEFTUP;
+                            }
+                            else // right
+                            {
+                                if (tiltSpeed < 0)
+                                    dir = (int)LiveSecuPtz.LIVESECU_RIGHTDOWN;
+                                else
+                                    dir = (int)LiveSecuPtz.LIVESECU_RIGHTUP;
+                            }
+
+                            strPanTiltCmd = $"&ptz_cmd=11&ptz_direction={dir}&ptz_pan_speed={Math.Abs(panSpeed)}&ptz_tilt_speed={Math.Abs(tiltSpeed)}";
+
+                        }
+                        else if (nV1 != 0)
+                        {
+                            // Pan Move
+                            panSpeed = nV1 / 10;
+                            int dir = 0;
+
+                            if (panSpeed < 0)
+                                dir = (int)LiveSecuPtz.LIVESECU_LEFT;
+                            else
+                                dir = (int)LiveSecuPtz.LIVESECU_RIGHT;
+
+                            strPanTiltCmd = $"&ptz_cmd=11&ptz_direction={dir}&ptz_pan_speed={Math.Abs(panSpeed)}";
+                        }
+                        else if (nV2 != 0)
+                        {
+                            // Tilt Move
+                            tiltSpeed = nV2 / 10;
+                            int dir = 0;
+
+                            if (tiltSpeed < 0)
+                                dir = (int)LiveSecuPtz.LIVESECU_DOWN;
+                            else
+                                dir = (int)LiveSecuPtz.LIVESECU_UP;
+
+                            strPanTiltCmd = $"&ptz_cmd=11&ptz_direction={dir}&ptz_tilt_speed={Math.Abs(tiltSpeed)}";
+                        }
+
+                        strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
+                    }
+                    break;
+                case PTZCommand.PTZ_ZoomIn:
+                case PTZCommand.PTZ_ZoomOut:
+                    {
+                        if (nV1 != 0)
+                        {
+                            // Zoom Move
+                            zoomSpeed = nV1 / 10;
+
+                            int nZ = 0;
+                            if (zoomSpeed < 0)
+                                nZ = 33;
+                            else
+                                nZ = 32;
+
+                            strPanTiltCmd = $"&ptz_cmd={nZ}";
+                        }
+
+                        strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
+                    }
+                    break;
+                case PTZCommand.PTZ_Stop:
+                default:
+                    {
+                        strRet += "/cgi-bin/viewer/viewer.cgi?action=ptz.control&ptz_cmd=0";
+                    }
+                    break;
+            }
+
+            return strRet;
         }
 
         public override String GetSnapshotUrl()

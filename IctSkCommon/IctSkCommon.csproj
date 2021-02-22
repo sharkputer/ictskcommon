@@ -58,6 +58,8 @@
     <Compile Include="Camera\CamTechwin.cs" />
     <Compile Include="Camera\CamFS.cs" />
     <Compile Include="Camera\CamTruen.cs" />
+    <Compile Include="Camera\EventRuleInfo.cs" />
+    <Compile Include="Camera\ZoneInfo.cs" />
     <Compile Include="Notifier.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RelayCommand.cs" />
