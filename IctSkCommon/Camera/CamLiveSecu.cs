@@ -678,7 +678,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return "";
+            return $"http://{IP}:{Port}/snapshot.cgi";
         }
 
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)

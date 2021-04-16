@@ -21,9 +21,9 @@ namespace IctSkCommon.Camera
 
     public enum VideoStreamType
     {
-        MainStream,
-        SubStream,
-        ThirdStream,
+        MainStream = 0,
+        SubStream = 1,
+        ThirdStream = 2,
     };
     
     public enum PTZCommand
@@ -67,15 +67,27 @@ namespace IctSkCommon.Camera
         public int GroupIdx { get; set; }
         public string Desc { get; set; }
 
+        // ext property
+        public bool IsPtz { set; get; }
+        public int StreamNum { set; get; }
+        
         //==============================================================================
         // [2021-02-18, By Pointor] -  Ext
         //==============================================================================
         public DateTime LastRecvTime { set; get; }
         public List<ZoneInfo> EventZones = new List<ZoneInfo>();
 
+        public Object Tag { set; get; }     // Tag
+        public Object ExtData { set; get; } // ExtData
+
         public CameraBase()
         {
-       
+            this.IP = "127.0.0.1";
+            this.Port = 80;
+            this.UserID = "admin";
+            this.UserPwd = "********";
+            this.ModelName = "unknown";
+            this.Name = "";
         }
 
         public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "")
@@ -205,5 +217,19 @@ namespace IctSkCommon.Camera
 
             return cam;
         }
+
+        public static CameraBase CreateCamera(CameraBase camInfo)
+        {
+            CameraBase cam = CreateCamera(camInfo.Maker);
+            cam.IP = camInfo.IP;
+            cam.Name = camInfo.Name;
+            cam.Port = camInfo.Port;
+            cam.UserID = camInfo.UserID;
+            cam.UserPwd = camInfo.UserPwd;
+            cam.ModelName = camInfo.ModelName;
+
+            return cam;
+        }
+
     }
 }

@@ -24,9 +24,72 @@ namespace IctSkCommon.Camera
 
         }
 
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        {
+            string strRet = $@"http://{IP}";
+
+            string strPanTiltCmd = "";
+            int panSpeed = 0, tiltSpeed = 0, zoomSpeed = 0;
+
+            switch (cmd)
+            {
+                case PTZCommand.PTZ_LeftUp:
+                case PTZCommand.PTZ_Up:
+                case PTZCommand.PTZ_RightUp:
+                case PTZCommand.PTZ_Left:
+                case PTZCommand.PTZ_Right:
+                case PTZCommand.PTZ_LeftDown:
+                case PTZCommand.PTZ_Down:
+                case PTZCommand.PTZ_RightDown:
+                    {
+                        if (nV1 != 0 || nV2 != 0)
+                        {
+                            float fp = (float)nV1 / 10000.0f;
+                            float ft = (float)nV2 / 10000.0f;
+                            float fz = (float)nV3 / 10000.0f;
+
+                            strPanTiltCmd = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
+                        }
+
+                        strRet += strPanTiltCmd;
+
+                    }
+                    break;
+                case PTZCommand.PTZ_ZoomIn:
+                case PTZCommand.PTZ_ZoomOut:
+                    {
+                        if (nV1 != 0)
+                        {
+                            // Zoom Move
+                            zoomSpeed = nV1 / 10;
+
+                            int nZ = 0;
+                            if (zoomSpeed < 0)
+                                nZ = 33;
+                            else
+                                nZ = 32;
+
+                            strPanTiltCmd = $"&ptz_cmd={nZ}";
+                        }
+
+                        strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
+                    }
+                    break;
+                case PTZCommand.PTZ_Stop:
+                default:
+                    {
+                        strRet += "/cgi-bin/viewer/viewer.cgi?action=ptz.control&ptz_cmd=0";
+                    }
+                    break;
+            }
+
+            return strRet;
+        }
+
         public override String GetSnapshotUrl()
         {
-            return "";
+            //return $"http://{UserID}:{UserPwd}@{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view&Profile=1&CodecType=MJPEG";
+            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; // default
         }
 
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)

@@ -25,7 +25,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return "";
+            return $"http://{IP}:{Port}/capture/ch1.jpg";
         }
 
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
@@ -42,6 +42,137 @@ namespace IctSkCommon.Camera
             return "";
         }
 
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        {
+            string strRet = $@"http://{IP}";
+
+            string strPanTiltCmd = "";
+            string strDir = String.Empty;
+            string strZoomCmd = String.Empty;
+
+
+            int panSpeed = 0, tiltSpeed = 0, zoomSpeed = 0, focusSpeed = 0;
+
+            switch (cmd)
+            {
+                case PTZCommand.PTZ_LeftUp:
+                case PTZCommand.PTZ_Up:
+                case PTZCommand.PTZ_RightUp:
+                case PTZCommand.PTZ_Left:
+                case PTZCommand.PTZ_Right:
+                case PTZCommand.PTZ_LeftDown:
+                case PTZCommand.PTZ_Down:
+                case PTZCommand.PTZ_RightDown:
+                    {
+                        if (nV1 != 0 && nV2 != 0)
+                        {
+                            panSpeed = nV1 / 10;
+                            tiltSpeed = nV2 / 10;
+
+                            // 대각 방향
+                            if (panSpeed < 0)
+                                strDir = "left";
+                            else
+                                strDir = "right";
+
+                            if (tiltSpeed < 0)
+                                strDir += "down";
+                            else
+                                strDir += "up";
+
+                            strPanTiltCmd = String.Format("&PTZ_MOVE={0},{1},{2}", strDir, Math.Abs(panSpeed), Math.Abs(tiltSpeed));
+                        }
+                        else if (nV1 != 0)
+                        {
+                            // Pan Move
+                            panSpeed = nV1 / 10;
+
+                            if (panSpeed < 0)
+                                strDir = "left";
+                            else
+                                strDir = "right";
+
+                            strPanTiltCmd = String.Format("&PTZ_MOVE={0},{1}", strDir, Math.Abs(panSpeed));
+                        }
+                        else if (nV2 != 0)
+                        {
+                            // Tilt Move
+                            tiltSpeed = nV2 / 10;
+
+                            if (tiltSpeed < 0)
+                                strDir = "down";
+                            else
+                                strDir = "up";
+
+                            strPanTiltCmd = String.Format("&PTZ_MOVE={0},{1}", strDir, Math.Abs(tiltSpeed));
+                        }
+
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000{0}{1}", strPanTiltCmd, strZoomCmd);
+                    }
+                    break;
+                case PTZCommand.PTZ_ZoomIn:
+                case PTZCommand.PTZ_ZoomOut:
+                    {
+                        if (nV1 != 0)
+                        {
+                            // Zoom Move
+                            zoomSpeed = nV1 / 10;
+
+                            if (zoomSpeed < 0)
+                                strDir = "zoomout";
+                            else
+                                strDir = "zoomin";
+
+                            strPanTiltCmd = String.Format("&PTZ_MOVE={0},{1}", strDir, Math.Abs(zoomSpeed));
+                        }
+
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000{0}{1}", strPanTiltCmd, strZoomCmd);
+                    }
+                    break;
+                case PTZCommand.PTZ_PresetGo:
+                    {
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_PRESETGOTO={0}", nV1);
+                    }
+                    break;
+                case PTZCommand.PTZ_PresetSet:
+                    {
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_PRESETSET={0}", nV1);
+                    }
+                    break;
+                case PTZCommand.PTZ_PresetClear:
+                    {
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_PRESETCLR={0}", nV1);
+                    }
+                    break;
+                case PTZCommand.PTZ_FocusFar:                    
+                case PTZCommand.PTZ_FocusNear:
+                    {
+                        if (nV1 != 0)
+                        {
+                            // Focus Move
+                            focusSpeed = nV1 / 10;
+
+                            if (focusSpeed < 0)
+                                strDir = "focusfar";
+                            else
+                                strDir = "focusnear";
+
+                            strPanTiltCmd = String.Format("&PTZ_MOVE={0},{1}", strDir, Math.Abs(focusSpeed));
+                        }
+
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000{0}{1}", strPanTiltCmd, strZoomCmd);
+                    }
+                    break;
+                case PTZCommand.PTZ_Stop:                    
+                default:
+                    {
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000&PTZ_MOVE=stop");
+                    }
+                    break;
+            }
+
+            return strRet;
+        }
 
     }
 }

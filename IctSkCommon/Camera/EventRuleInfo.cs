@@ -12,6 +12,7 @@ namespace IctSkCommon.Camera
     {
         People_Count,
         Intrusion_Detection,    
+        MotorBike_Detection,
     };
 
     public class EventRuleInfo
