@@ -48,6 +48,8 @@ namespace IctSkCommon.Camera
         PTZ_PresetClear,
         PTZ_Centering,
         PTZ_AreaZoom,
+        PTZ_AbsoluteMove,
+        PTZ_Position,
     };
 
     public abstract class CameraBase
@@ -82,6 +84,8 @@ namespace IctSkCommon.Camera
 
         public CameraBase()
         {
+            ServicePointManager.Expect100Continue = false;
+
             this.IP = "127.0.0.1";
             this.Port = 80;
             this.UserID = "admin";
@@ -230,6 +234,5 @@ namespace IctSkCommon.Camera
 
             return cam;
         }
-
     }
 }

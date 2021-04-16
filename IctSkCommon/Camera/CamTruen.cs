@@ -163,6 +163,39 @@ namespace IctSkCommon.Camera
                         strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000{0}{1}", strPanTiltCmd, strZoomCmd);
                     }
                     break;
+
+                case PTZCommand.PTZ_AreaZoom:
+                    {
+                        // 드래그줌
+                        int rl = GetCenter(nV1, nV3);
+                        int rt = GetCenter(nV2, nV4);
+                        int rr = GetCenter(nV1, nV5);
+                        int rb = GetCenter(nV2, nV6);
+
+                        strRet = String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_DRAGZOOM={0},{1},{2},{3}", rl, rt, rr, rb);
+                    }
+                    break;
+                case PTZCommand.PTZ_Centering:
+                    {
+                        // 센터링
+                        int nX = GetCenter(nV1, nV3);
+                        int nY = GetCenter(nV2, nV4);
+
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_CENTERING={0},{1}", nX, nY);
+                    }
+                    break;
+                case PTZCommand.PTZ_AbsoluteMove:
+                    {
+                        // 절대값 이동
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_ABSOLUTEPOSITION={0},{1},{2},-1", nV1, nV2, nV3);
+                    }
+                    break;
+                case PTZCommand.PTZ_Position:
+                    {
+                        // 카메라 위치
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
+                    }
+                    break;
                 case PTZCommand.PTZ_Stop:                    
                 default:
                     {
@@ -174,5 +207,9 @@ namespace IctSkCommon.Camera
             return strRet;
         }
 
+        private int GetCenter(int nWidth, int nX)
+        {
+            return (1000 * nX) / nWidth;
+        }
     }
 }

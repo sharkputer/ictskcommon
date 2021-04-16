@@ -75,6 +75,43 @@ namespace IctSkCommon.Camera
                         strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
                     }
                     break;
+
+                case PTZCommand.PTZ_AreaZoom:
+                    {
+                        // 드래그줌
+                        int rl = GetCenter(nV1, nV3);
+                        int rt = GetCenter(nV2, nV4);
+                        int rr = GetCenter(nV1, nV5);
+                        int rb = GetCenter(nV2, nV6);
+
+                        strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=areazoom&action=control&X1={0}&X2={1}&Y1={2}&Y2={3}", rl, rr, rt, rb);
+                    }
+                    break;
+                case PTZCommand.PTZ_Centering:
+                    {
+                        // 센터링
+                        int nX = GetCenter(nV1, nV3);
+                        int nY = GetCenter(nV2, nV4);
+
+                        strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=areazoom&action=control&X1={0}&X2={1}&Y1={2}&Y2={3}", nX, nX, nY, nY);
+                    }
+                    break;
+                case PTZCommand.PTZ_AbsoluteMove:
+                    {
+                        // 절대값 이동
+                        float fp = (float)nV1 / 10000.0f;
+                        float ft = (float)nV2 / 10000.0f;
+                        float fz = (float)nV3 / 10000.0f;
+
+                        strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
+                    }
+                    break;
+                case PTZCommand.PTZ_Position:
+                    {
+                        // 카메라 위치
+                        strRet = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=query&action=view&Channel=0&Query=Pan,Tilt,Zoom");
+                    }
+                    break;
                 case PTZCommand.PTZ_Stop:
                 default:
                     {
@@ -106,6 +143,9 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-
+        private int GetCenter(int nWidth, int nX)
+        {
+            return (10000 * nX) / nWidth;
+        }
     }
 }
