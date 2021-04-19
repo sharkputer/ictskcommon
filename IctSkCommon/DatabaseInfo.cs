@@ -48,6 +48,19 @@ namespace IctSkCommon
                 Enum.TryParse(dbType, out DB_Type DBType);
         }
 
+        public void LoadDBInfo(string key)
+        {
+            DBIP = (AppConfiguration.GetAppConfig(key+"_IP") == null ? DBIP : AppConfiguration.GetAppConfig(key + "_IP"));
+            DBName = (AppConfiguration.GetAppConfig(key + "_Name") == null ? DBName : AppConfiguration.GetAppConfig(key + "_Name"));
+            DBUser = AppConfiguration.GetAppConfig(key + "_User") == null ? DBUser : AppConfiguration.GetAppConfig(key + "_User");
+            DBPwd = AppConfiguration.GetAppConfig(key + "_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig(key + "_Pwd");
+            DBPort = AppConfiguration.GetAppConfig(key + "_Port") == null ? DBPort : AppConfiguration.GetAppConfig(key + "_Port");
+            String dbType = AppConfiguration.GetAppConfig(key + "_Type");
+
+            if (dbType != null)
+                Enum.TryParse(dbType, out DB_Type DBType);
+        }
+
         public void SaveDBInfo()
         {
             AppConfiguration.SetAppConfig("DB_IP", DBIP);
