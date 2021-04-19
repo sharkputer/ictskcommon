@@ -110,13 +110,13 @@ namespace IctSkCommon.Camera
         }
 
         public async void SendPtzCommand(PTZCommand cmd, 
-            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
+            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, int nPTZKey = 0)
         {
             bool bRet = false;
 
             try
             {
-                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6, bSecurity, nPTZKey);
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
                 request.Credentials = new NetworkCredential(UserID, UserPwd);
@@ -155,11 +155,55 @@ namespace IctSkCommon.Camera
                 return;
             }
             */
-
         }
 
+
+        public string GetLeft(string strText, int nTextLenth)
+        {
+            string strConvertText = String.Empty;
+
+            if (strText.Length < nTextLenth)
+            {
+                nTextLenth = strText.Length;
+            }
+
+            strConvertText = strText.Substring(0, nTextLenth);
+
+            return strConvertText;
+        }
+
+        public string GetRight(string strText, int nTextLenth)
+        {
+            string strConvertText = String.Empty;
+
+            if (strText.Length < nTextLenth)
+            {
+                nTextLenth = strText.Length;
+            }
+
+            strConvertText = strText.Substring(strText.Length - nTextLenth, nTextLenth);
+
+            return strConvertText;
+        }
+
+        public string GetMid(string strText, int nStart, int nEnd)
+        {
+            string strConvertText = strText;
+
+            if (nStart < strText.Length || nEnd < strText.Length)
+            {
+                strConvertText = strText.Substring(nStart, nEnd);
+            }
+
+            return strConvertText;
+        }
+
+
+
+
+
         public virtual String MakePtzUri(PTZCommand cmd,
-            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
         {
             return "";
         }
@@ -233,6 +277,6 @@ namespace IctSkCommon.Camera
             cam.ModelName = camInfo.ModelName;
 
             return cam;
-        }
-    }
+        }        
+    }    
 }
