@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -40,6 +42,48 @@ namespace IctSkCommon.Camera
             }
 
             return "";
+        }
+
+        public override string GetPTZPosition()
+        {
+            string Ret = String.Empty;
+            try
+            {
+                string strUri = $@"http://{IP}";
+                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
+
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                request.Credentials = new NetworkCredential(UserID, UserPwd);
+
+                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    using (var streamReader = new StreamReader(response.GetResponseStream()))
+                    {
+                        string Result = streamReader.ReadToEnd();
+
+                        string[] spliter = Result.ToString().Split('=');
+                        spliter = spliter[1].Split(',');
+
+                        int pan  = Int32.Parse(spliter[0]);  
+                        int tilt = Int32.Parse(spliter[1]);
+                        int zoom = Int32.Parse(spliter[2]);
+
+                        Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
+                    }
+                }
+
+                response.Close();
+                response.Dispose();
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                return Ret;
+            }
+
+            return Ret;
         }
 
         public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
@@ -187,12 +231,6 @@ namespace IctSkCommon.Camera
                     {
                         // 절대값 이동
                         strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_ABSOLUTEPOSITION={0},{1},{2},-1", nV1, nV2, nV3);
-                    }
-                    break;
-                case PTZCommand.PTZ_Position:
-                    {
-                        // 카메라 위치
-                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
                     }
                     break;
                 case PTZCommand.PTZ_Stop:                    

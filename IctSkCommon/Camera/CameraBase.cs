@@ -112,8 +112,6 @@ namespace IctSkCommon.Camera
         public async void SendPtzCommand(PTZCommand cmd, 
             int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, int nPTZKey = 0)
         {
-            bool bRet = false;
-
             try
             {
                 String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6, bSecurity, nPTZKey);
@@ -125,8 +123,9 @@ namespace IctSkCommon.Camera
 
                 if (response.StatusCode == HttpStatusCode.OK)
                 {
-                    bRet = true;
+                    
                 }
+
                 response.Close();
                 response.Dispose();
             }
@@ -136,27 +135,13 @@ namespace IctSkCommon.Camera
                 return;
             }
 
-            return;
-            
-            /*
-            try
-            {
-                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
-
-                using (WebClient client = new WebClient())
-                {
-                    client.Headers[HttpRequestHeader.ContentType] = "text/plane; charset=utf-8";
-                    client.OpenWriteAsync(new Uri(strUri));
-                }
-            }
-            catch (Exception ex)
-            {
-                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
-                return;
-            }
-            */
+            return;            
         }
-
+        
+        public string CameraPTZPosition()
+        {     
+            return GetPTZPosition();
+        }       
 
         public string GetLeft(string strText, int nTextLenth)
         {
@@ -196,11 +181,12 @@ namespace IctSkCommon.Camera
             }
 
             return strConvertText;
+        }        
+
+        public virtual String GetPTZPosition()
+        {
+            return "";
         }
-
-
-
-
 
         public virtual String MakePtzUri(PTZCommand cmd,
             int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
@@ -214,7 +200,7 @@ namespace IctSkCommon.Camera
         public abstract String GetSnapshotUrl();
         public abstract String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream);
     }
-
+    
     public class CameraFactory
     {
         public static CameraMaker GetCameraMakerByString(String maker)

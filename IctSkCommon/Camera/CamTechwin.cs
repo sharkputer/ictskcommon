@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -22,6 +24,54 @@ namespace IctSkCommon.Camera
         public override void Stop()
         {
 
+        }
+
+        public override string GetPTZPosition()
+        {
+            string Ret = String.Empty;
+            try
+            {
+                string strUri = $@"http://{IP}";
+                strUri += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=query&action=view&Channel=0&Query=Pan,Tilt,Zoom");
+
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                request.Credentials = new NetworkCredential(UserID, UserPwd);
+
+                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    using (var streamReader = new StreamReader(response.GetResponseStream()))
+                    {
+                        string Result = streamReader.ReadToEnd();
+                        string[] splitrn = new string[] { "\r\n" };
+
+                        string[] newline = Result.Split(splitrn, StringSplitOptions.None);
+                        string[] spliter = newline[0].ToString().Split('=');
+                        string[] strpan = newline[0].Split('=');
+                        string[] strtilt = newline[1].Split('=');
+                        string[] strzoom = newline[2].Split('=');
+                        
+                        double a = double.Parse(strpan[1]) * 10000;
+                        double b = double.Parse(strtilt[1]) * 10000;
+                        double c = double.Parse(strzoom[1]) * 10000;
+
+                        int pan = (int)a, tilt = (int)b, zoom = (int)c;
+
+                        Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
+                    }
+                }
+
+                response.Close();
+                response.Dispose();
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                return Ret;
+            }
+
+            return Ret;
         }
 
         public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
@@ -105,13 +155,7 @@ namespace IctSkCommon.Camera
 
                         strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
                     }
-                    break;
-                case PTZCommand.PTZ_Position:
-                    {
-                        // 카메라 위치
-                        strRet = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=query&action=view&Channel=0&Query=Pan,Tilt,Zoom");
-                    }
-                    break;
+                    break;                
                 case PTZCommand.PTZ_Stop:
                 default:
                     {
