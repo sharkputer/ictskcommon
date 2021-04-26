@@ -215,7 +215,7 @@ namespace IctSkCommon.Camera
                         int rr = GetCenter(nV1, nV5);
                         int rb = GetCenter(nV2, nV6);
 
-                        strRet = String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_DRAGZOOM={0},{1},{2},{3}", rl, rt, rr, rb);
+                        strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_DRAGZOOM={0},{1},{2},{3}", rl, rt, rr, rb);
                     }
                     break;
                 case PTZCommand.PTZ_Centering:
