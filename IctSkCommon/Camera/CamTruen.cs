@@ -34,11 +34,11 @@ namespace IctSkCommon.Camera
         {   
             if(sType == VideoStreamType.MainStream)
             {
-                return $"rtsp://{IP}:{Port}/video1";
+                return $"rtsp://{IP}:{StreamPort}/video1";
             }
             else if(sType == VideoStreamType.SubStream)
             {
-                return $"rtsp://{IP}:{Port}/video1s";
+                return $"rtsp://{IP}:{StreamPort}/video1s";
             }
 
             return "";
