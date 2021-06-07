@@ -72,7 +72,8 @@ namespace IctSkCommon.Camera
         // ext property
         public bool IsPtz { set; get; }
         public int StreamNum { set; get; }
-        
+        public int StreamPort { set; get; }
+
         //==============================================================================
         // [2021-02-18, By Pointor] -  Ext
         //==============================================================================
@@ -92,6 +93,8 @@ namespace IctSkCommon.Camera
             this.UserPwd = "********";
             this.ModelName = "unknown";
             this.Name = "";
+
+            this.StreamPort = 554;
         }
 
         public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "")
