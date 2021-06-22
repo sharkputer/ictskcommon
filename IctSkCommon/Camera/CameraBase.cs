@@ -68,6 +68,7 @@ namespace IctSkCommon.Camera
         public int ProxyIdx { get; set; }
         public int GroupIdx { get; set; }
         public string Desc { get; set; }
+        public string PTZ_KEY { get; set; }
 
         // ext property
         public bool IsPtz { set; get; }
@@ -97,7 +98,7 @@ namespace IctSkCommon.Camera
             this.StreamPort = 554;
         }
 
-        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "")
+        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "", string key = "")
         {
             this.Idx = idx;
             this.IP = ip;
@@ -110,10 +111,11 @@ namespace IctSkCommon.Camera
             this.ProxyIdx = proxy_idx;
             this.GroupIdx = group_idx;
             this.Desc = desc;
+            this.PTZ_KEY = key;
         }
 
         public async void SendPtzCommand(PTZCommand cmd, 
-            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, int nPTZKey = 0)
+            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, string nPTZKey = "0")
         {
             try
             {
@@ -184,13 +186,22 @@ namespace IctSkCommon.Camera
             }
 
             return strConvertText;
-        }        
+        }
 
         public virtual String GetPTZPosition()
         {
             return "";
         }
+        public virtual String GetPTZPosition(bool bSecurity, string nPTZKey)
+        {
+            return "";
+        }
 
+        public virtual String MakePtzUri(PTZCommand cmd,
+            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        {
+            return "";
+        }
         public virtual String MakePtzUri(PTZCommand cmd,
             int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
         {
