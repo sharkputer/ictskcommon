@@ -44,13 +44,13 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
         {
             string Ret = String.Empty;
             try
             {
                 string strUri = $@"http://{IP}";
-                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
+                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0&PTZ_KEY={0}", nPTZKey);
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
                 request.Credentials = new NetworkCredential(UserID, UserPwd);
@@ -86,7 +86,7 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             string strRet = $@"http://{IP}";
             string strPanTiltCmd = "";
@@ -252,7 +252,7 @@ namespace IctSkCommon.Camera
                     // string strLeft  = strRet.Left(nIndex);
                     // string strRight = strRet.Mid(nIndex);
                     string strLeft = GetLeft(strRet, nIndex);
-                    string strRight = GetMid(strRet, nIndex + 1, strRet.Length - 1);
+                    string strRight = GetMid(strRet, nIndex, strRet.Length - nIndex);
 
                     strRet = String.Format("{0}&PTZ_KEY={1}{2}", strLeft, nPTZKey, strRight);
                 }
@@ -267,7 +267,7 @@ namespace IctSkCommon.Camera
                         // string strLeft = strRet.Left(nIndex);
                         // string strRight = strRet.Mid(nIndex);
                         string strLeft = GetLeft(strRet, nIndex);
-                        string strRight = GetMid(strRet, nIndex + 1, strRet.Length - 1);
+                        string strRight = GetMid(strRet, nIndex, strRet.Length - nIndex);
 
                         strRet = String.Format("{0}&PTZ_KEY={1}{2}", strLeft, nPTZKey, strRight);
                     }
