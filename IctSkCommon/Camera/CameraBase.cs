@@ -96,6 +96,7 @@ namespace IctSkCommon.Camera
             this.Name = "";
 
             this.StreamPort = 554;
+            this.StreamNum = 1;
         }
 
         public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "", string key = "")
