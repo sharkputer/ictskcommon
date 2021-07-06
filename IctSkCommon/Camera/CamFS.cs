@@ -42,7 +42,7 @@ namespace IctSkCommon.Camera
             }
             return "";
         }
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
         {
             //결과 파싱 부분 확인 필요
             string Ret = String.Empty;
@@ -64,11 +64,12 @@ namespace IctSkCommon.Camera
 
                         string[] spliter = Result.ToString().Split('=');
                         spliter = spliter[1].Split(',');
+                        double a = double.Parse(spliter[0]) * 10000;
+                        double b = double.Parse(spliter[1]) * 10000;
+                        double c = double.Parse(spliter[2]) * 10000;
 
-                        int pan = Int32.Parse(spliter[0]);
-                        int tilt = Int32.Parse(spliter[1]);
-                        int zoom = Int32.Parse(spliter[2]);
-
+                        int pan = (int)a, tilt = (int)b, zoom = (int)c;
+                        
                         Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
                     }
                 }
@@ -84,7 +85,7 @@ namespace IctSkCommon.Camera
 
             return Ret;
         }
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             //전체 다 수정 필요
             string strRet = $@"http://{IP}";
@@ -111,7 +112,7 @@ namespace IctSkCommon.Camera
                             //both
                             panSpeed = nV1;
                             tiltSpeed = nV2;
-                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}",panSpeed, tiltSpeed);
+                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}",-panSpeed, -tiltSpeed);
                         }
                         else if (nV1 != 0)
                         {
@@ -199,8 +200,12 @@ namespace IctSkCommon.Camera
                     break;
                 case PTZCommand.PTZ_AbsoluteMove:
                     {
+
                         // 절대값 이동
-                        strRet += String.Format("/api/ptz.cgi?PTZNumber=2&GotoAbsolutePosition={0},{1},{2}", nV1, nV2, nV3);
+                        float fp = (float)nV1 / 10000.0f;
+                        float ft = (float)nV2 / 10000.0f;
+                        float fz = (float)nV3 / 10000.0f;
+                        strRet += String.Format("/api/ptz.cgi?PTZNumber=2&GotoAbsolutePosition={0},{1},{2}", fp, ft, fz);
                     }
                     break;
                 case PTZCommand.PTZ_Stop:
