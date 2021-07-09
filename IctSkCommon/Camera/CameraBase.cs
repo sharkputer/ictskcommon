@@ -16,6 +16,7 @@ namespace IctSkCommon.Camera
         Techwin,
         LiveSecu,
         FS,
+        Hikvision,
         Unknown,
     };
 
