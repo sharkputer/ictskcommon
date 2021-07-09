@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IctSkCommon.Utils;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -40,7 +41,12 @@ namespace IctSkCommon
             DBIP = (AppConfiguration.GetAppConfig("DB_IP") == null ? DBIP : AppConfiguration.GetAppConfig("DB_IP"));
             DBName = (AppConfiguration.GetAppConfig("DB_Name") == null ? DBName : AppConfiguration.GetAppConfig("DB_Name"));
             DBUser = AppConfiguration.GetAppConfig("DB_User") == null ? DBUser : AppConfiguration.GetAppConfig("DB_User");
-            DBPwd = AppConfiguration.GetAppConfig("DB_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig("DB_Pwd");
+
+            // 2021-07-09, By Pointor - Encryption 적용            
+            string strTmp = AppConfiguration.GetAppConfig("DB_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig("DB_Pwd");
+            AESEncrypt Aes = new AESEncrypt();
+            DBPwd = Aes.Dec(strTmp);
+
             DBPort = AppConfiguration.GetAppConfig("DB_Port") == null ? DBPort : AppConfiguration.GetAppConfig("DB_Port");
             String dbType = AppConfiguration.GetAppConfig("DB_Type");
 
@@ -53,7 +59,13 @@ namespace IctSkCommon
             DBIP = (AppConfiguration.GetAppConfig(key+"_IP") == null ? DBIP : AppConfiguration.GetAppConfig(key + "_IP"));
             DBName = (AppConfiguration.GetAppConfig(key + "_Name") == null ? DBName : AppConfiguration.GetAppConfig(key + "_Name"));
             DBUser = AppConfiguration.GetAppConfig(key + "_User") == null ? DBUser : AppConfiguration.GetAppConfig(key + "_User");
-            DBPwd = AppConfiguration.GetAppConfig(key + "_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig(key + "_Pwd");
+            //DBPwd = AppConfiguration.GetAppConfig(key + "_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig(key + "_Pwd");
+
+            // 2021-07-09, By Pointor - Encryption 적용            
+            string strTmp = AppConfiguration.GetAppConfig(key+"_Pwd") == null ? DBPwd : AppConfiguration.GetAppConfig(key+"_Pwd");
+            AESEncrypt Aes = new AESEncrypt();
+            DBPwd = Aes.Dec(strTmp);
+
             DBPort = AppConfiguration.GetAppConfig(key + "_Port") == null ? DBPort : AppConfiguration.GetAppConfig(key + "_Port");
             String dbType = AppConfiguration.GetAppConfig(key + "_Type");
 
@@ -66,7 +78,13 @@ namespace IctSkCommon
             AppConfiguration.SetAppConfig("DB_IP", DBIP);
             AppConfiguration.SetAppConfig("DB_Name", DBName);
             AppConfiguration.SetAppConfig("DB_User", DBUser);
-            AppConfiguration.SetAppConfig("DB_Pwd", DBPwd);
+            //AppConfiguration.SetAppConfig("DB_Pwd", DBPwd);
+
+            // 2021-07-09, By Pointor - Password Encryption 적용
+            AESEncrypt Aes = new AESEncrypt();
+            string strTmp = Aes.Enc(DBPwd);
+            AppConfiguration.SetAppConfig("DB_Pwd", strTmp);
+
             AppConfiguration.SetAppConfig("DB_Port", DBPort);
             AppConfiguration.SetAppConfig("DB_Type", DBType.ToString());
         }
