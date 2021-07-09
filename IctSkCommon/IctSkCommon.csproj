@@ -53,6 +53,7 @@
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
     <Compile Include="Camera\CameraBase.cs" />
+    <Compile Include="Camera\CamHikvision.cs" />
     <Compile Include="Camera\CamSeoKyung.cs" />
     <Compile Include="Camera\CamLiveSecu.cs" />
     <Compile Include="Camera\CamTechwin.cs" />
