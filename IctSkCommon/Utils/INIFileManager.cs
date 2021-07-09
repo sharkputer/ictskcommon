@@ -30,7 +30,7 @@ namespace IctSkCommon.Utils
 
         public static string GetIniString(string lpAppName, string lpKeyName, string lpDefault, string lpFileName)
         {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder(255);
             GetPrivateProfileString(lpAppName, lpKeyName, lpDefault, sb, 255, lpFileName);
             return sb.ToString();
         }
