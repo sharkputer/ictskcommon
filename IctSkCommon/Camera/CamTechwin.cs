@@ -26,7 +26,7 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool check, string key)
         {
             string Ret = String.Empty;
             try
@@ -74,7 +74,7 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             string strRet = $@"http://{IP}";
 
@@ -94,11 +94,11 @@ namespace IctSkCommon.Camera
                     {
                         if (nV1 != 0 || nV2 != 0)
                         {
-                            float fp = (float)nV1 / 10000.0f;
-                            float ft = (float)nV2 / 10000.0f;
-                            float fz = (float)nV3 / 10000.0f;
+                            float fp = (float)nV1;
+                            float ft = (float)nV2;
+                            float fz = (float)nV3;
 
-                            strPanTiltCmd = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
+                            strPanTiltCmd = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=continuous&action=control&NormalizedSpeed=True&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
                         }
 
                         strRet += strPanTiltCmd;
@@ -108,21 +108,25 @@ namespace IctSkCommon.Camera
                 case PTZCommand.PTZ_ZoomIn:
                 case PTZCommand.PTZ_ZoomOut:
                     {
-                        if (nV1 != 0)
-                        {
-                            // Zoom Move
-                            zoomSpeed = nV1 / 10;
+                        //if (nV1 != 0)
+                        //{
+                        //    // Zoom Move
+                        //    zoomSpeed = nV1 / 10;
 
-                            int nZ = 0;
-                            if (zoomSpeed < 0)
-                                nZ = 33;
-                            else
-                                nZ = 32;
+                        //    int nZ = 0;
+                        //    if (zoomSpeed < 0)
+                        //        nZ = 33;
+                        //    else
+                        //        nZ = 32;
 
-                            strPanTiltCmd = $"&ptz_cmd={nZ}";
-                        }
+                        //    strPanTiltCmd = $"&ptz_cmd={nZ}";
+                        //}
 
-                        strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
+                        //strRet += $"/cgi-bin/viewer/viewer.cgi?action=ptz.control{strPanTiltCmd}";
+                        float fp = (float)nV1;
+
+                        strPanTiltCmd = String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=continuous&action=control&NormalizedSpeed=True&Pan=0&Tilt=0&Zoom={0}", fp);
+                        strRet += strPanTiltCmd;
                     }
                     break;
 
@@ -159,7 +163,7 @@ namespace IctSkCommon.Camera
                 case PTZCommand.PTZ_Stop:
                 default:
                     {
-                        strRet += "/cgi-bin/viewer/viewer.cgi?action=ptz.control&ptz_cmd=0";
+                        strRet += "/stw-cgi/ptzcontrol.cgi?msubmenu=stop&action=control&OperationType=All";
                     }
                     break;
             }
@@ -177,11 +181,11 @@ namespace IctSkCommon.Camera
         {
             if (sType == VideoStreamType.MainStream)
             {
-                return $"rtsp://{IP}:{StreamPort}/profile1/media.smp";
+                return $"rtsp://{IP}:{StreamPort}/profile2/media.smp";
             }
             else if (sType == VideoStreamType.SubStream)
             {
-                return $"rtsp://{IP}:{StreamPort}/profile2/media.smp";
+                return $"rtsp://{IP}:{StreamPort}/profile3/media.smp";
             }
 
             return "";
