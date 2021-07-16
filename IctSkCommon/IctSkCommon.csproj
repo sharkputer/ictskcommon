@@ -31,7 +31,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-
     <Reference Include="log4net, Version=2.0.12.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\..\smartitsparking\packages\log4net.2.0.12\lib\net45\log4net.dll</HintPath>
     </Reference>
@@ -53,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
+    <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Tcp\AsyncClientSock.cs" />
     <Compile Include="Tcp\AsyncClientSocket.cs" />
     <Compile Include="Tcp\AsyncServerSocket.cs" />
