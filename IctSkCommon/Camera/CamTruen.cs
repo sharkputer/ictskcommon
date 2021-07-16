@@ -29,7 +29,9 @@ namespace IctSkCommon.Camera
         {
             return $"http://{IP}:{Port}/capture/ch1.jpg";
         }
-
+        public override void GetSnapshot(string filepath)
+        {
+        }
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
         {   
             if(sType == VideoStreamType.MainStream)
