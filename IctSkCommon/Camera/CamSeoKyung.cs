@@ -27,7 +27,9 @@ namespace IctSkCommon.Camera
         {
             return "";
         }
-
+        public override void GetSnapshot(string filepath)
+        {
+        }
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
         {
             return "";
