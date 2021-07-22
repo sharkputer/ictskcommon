@@ -123,19 +123,21 @@ namespace IctSkCommon.Camera
             try
             {
                 String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6, bSecurity, nPTZKey);
-
-                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
-                request.Credentials = new NetworkCredential(UserID, UserPwd);
-
-                HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
-
-                if (response.StatusCode == HttpStatusCode.OK)
+                if (strUri != "")
                 {
-                    
-                }
+                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                    request.Credentials = new NetworkCredential(UserID, UserPwd);
 
-                response.Close();
-                response.Dispose();
+                    HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
+
+                    if (response.StatusCode == HttpStatusCode.OK)
+                    {
+
+                    }
+
+                    response.Close();
+                    response.Dispose();
+                }
             }
             catch (Exception ex)
             {
@@ -215,6 +217,7 @@ namespace IctSkCommon.Camera
         public abstract void Stop();
 
         public abstract String GetSnapshotUrl();
+        public abstract void GetSnapshot(string filepath);
         public abstract String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream);
     }
     
@@ -263,6 +266,9 @@ namespace IctSkCommon.Camera
                     break;
                 case CameraMaker.FS:
                     cam = new CamFS();
+                    break;
+                case CameraMaker.Hikvision:
+                    cam = new CamHikvision();
                     break;
             }
 

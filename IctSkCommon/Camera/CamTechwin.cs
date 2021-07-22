@@ -173,10 +173,11 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            //return $"http://{UserID}:{UserPwd}@{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view&Profile=1&CodecType=MJPEG";
-            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; // default
+            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; 
         }
-
+        public override void GetSnapshot(string filepath)
+        {
+        }
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
         {
             if (sType == VideoStreamType.MainStream)
