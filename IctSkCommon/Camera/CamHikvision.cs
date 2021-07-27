@@ -59,9 +59,9 @@ namespace IctSkCommon.Camera
                     float WTiltPos = wTiltPos * 0.1f;
                     ushort wZoomPos = Convert.ToUInt16(Convert.ToString(m_struPtzCfg.wZoomPos, 16));
                     float WZoomPos = wZoomPos * 0.1f;
-                    string pan = ((int)(WPanPos * 10000)).ToString();
-                    string tilt = ((int)(WTiltPos * 10000)).ToString();
-                    string zoom = ((int)(WZoomPos * 10000)).ToString();
+                    string pan = ((int)(WPanPos * 10)).ToString();
+                    string tilt = ((int)(WTiltPos * 10)).ToString();
+                    string zoom = ((int)(WZoomPos * 10)).ToString();
                     Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
                 }
                 logout();
@@ -205,9 +205,9 @@ namespace IctSkCommon.Camera
                         {
                             for (int i = 0 ; i < 5 ; i++) {
                                 // 절대값 이동
-                                float fp = (float)nV1 / 10000.0f;
-                                float ft = (float)nV2 / 10000.0f;
-                                float fz = (float)nV3 / 10000.0f;
+                                float fp = (float)nV1 / 10.0f;
+                                float ft = (float)nV2 / 10.0f;
+                                float fz = (float)nV3 / 10.0f;
                                 string str1 = Convert.ToString(fp * 10);
                                 m_struPtzCfg.wPanPos = (ushort)(Convert.ToUInt16(str1, 16));
                                 string str2 = Convert.ToString(ft * 10);
@@ -251,7 +251,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; 
+            return $"hik"; 
         }
         public override void GetSnapshot(string filepath)
         {
