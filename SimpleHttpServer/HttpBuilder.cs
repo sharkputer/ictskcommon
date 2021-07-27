@@ -12,7 +12,8 @@ namespace SimpleHttpServer
     {
         public static HttpResponse InternalServerError()
         {
-            string content = File.ReadAllText("Resources/Pages/500.html"); 
+            string content = "<h1>Internal Server Error</h1>";
+            content += "<small> by Seokyung Inc. </small>";
 
             return new HttpResponse()
             {
@@ -24,7 +25,8 @@ namespace SimpleHttpServer
 
         public static HttpResponse NotFound()
         {
-            string content = File.ReadAllText("Resources/Pages/404.html");
+            string content = "<h1>Not Found</h1>";
+            content += "<small> by Seokyung Inc.</small>";
 
             return new HttpResponse()
             {
