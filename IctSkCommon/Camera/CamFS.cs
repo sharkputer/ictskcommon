@@ -27,7 +27,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}/cgi-bin/GetImage.cgi?USER=%s&PWD=%s&InputNumber=1";
+            return $"http://{IP}:{Port}/cgi-bin/GetImage.cgi?USER={UserID}&PWD={UserPwd}&InputNumber=1";
         }
         public override void GetSnapshot(string filepath)
         {
