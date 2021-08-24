@@ -27,7 +27,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}/capture/ch1.jpg";
+            return $"http://{IP}:{Port}/capture/ch1.jpg?quality=100";
         }
         public override void GetSnapshot(string filepath)
         {
