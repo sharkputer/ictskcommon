@@ -12,6 +12,7 @@
     <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -38,21 +39,36 @@
       <HintPath>..\..\smartitsparking\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
+    <Reference Include="Telerik.Windows.Controls">
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Controls.dll</HintPath>
+    </Reference>
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
     <Compile Include="Camera\CHCNetSDK.cs" />
+    <Compile Include="Client\synTcp.cs" />
+    <Compile Include="Client\TcpThread.cs" />
+    <Compile Include="Display\ColorEdit.cs" />
+    <Compile Include="Display\Screen.cs" />
+    <Compile Include="Sys\File.cs" />
+    <Compile Include="Sys\HardWare.cs" />
+    <Compile Include="Sys\Network.cs" />
+    <Compile Include="Sys\Process.cs" />
     <Compile Include="Tcp\AsyncClientSock.cs" />
     <Compile Include="Tcp\AsyncClientSocket.cs" />
     <Compile Include="Tcp\AsyncServerSocket.cs" />
@@ -75,9 +91,15 @@
     <Compile Include="Utils\AESEncrypt.cs" />
     <Compile Include="Utils\IctSkUtils.cs" />
     <Compile Include="Utils\INIFileManager.cs" />
+    <Compile Include="Utils\LogFile.cs" />
     <Compile Include="Utils\LogWriter.cs" />
+    <Compile Include="Utils\Setting.cs" />
+    <Compile Include="Utils\Security.cs" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="IniFileParserStandard">
+      <Version>1.0.1</Version>
+    </PackageReference>
     <PackageReference Include="log4net">
       <Version>2.0.12</Version>
     </PackageReference>
