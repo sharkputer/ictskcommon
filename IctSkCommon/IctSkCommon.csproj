@@ -45,9 +45,7 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
-
     <Reference Include="System.Management" />
-
     <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
@@ -97,8 +95,8 @@
     <Compile Include="Utils\INIFileManager.cs" />
     <Compile Include="Utils\LogFile.cs" />
     <Compile Include="Utils\LogWriter.cs" />
-    <Compile Include="Utils\Setting.cs" />
     <Compile Include="Utils\Security.cs" />
+    <Compile Include="Utils\Setting.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="IniFileParserStandard">
