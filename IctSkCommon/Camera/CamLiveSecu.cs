@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using log4net;
 using Newtonsoft.Json.Linq;
 using System.IO;
+using IctSkCommon.Utils;
 
 namespace IctSkCommon.Camera
 {
@@ -156,7 +157,7 @@ namespace IctSkCommon.Camera
 
                                 if (offset < bytesRead)
                                 {
-                                    log.Error("----> OverFlow !!!!!!");
+                                    LogFile.WriteLog("----> OverFlow !!!!!!");
                                 }
                             }
                             else if (LprData.DataSize > bytesRead)
@@ -308,7 +309,7 @@ namespace IctSkCommon.Camera
                     }
                     catch (Exception e)
                     {
-                        log.Error(e.Message);
+                        LogFile.WriteLog(e.Message);
 
                         if (OnDisconnect != null)
                         {
@@ -837,7 +838,7 @@ namespace IctSkCommon.Camera
 
         void ClientSock_OnConnect(AsyncLPRSock sender, bool connected)
         {
-            log.Debug("LPR Socket Connect!!!");
+            LogFile.WriteLog("LPR Socket Connect!!!");
 
             ClientSock.Login(UserID, UserPwd);
 

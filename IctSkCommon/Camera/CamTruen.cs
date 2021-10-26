@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IctSkCommon.Utils;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -81,7 +82,7 @@ namespace IctSkCommon.Camera
             }
             catch (Exception ex)
             {
-                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendPtzCommand] Exception ==> " + ex.Message);
                 return Ret;
             }
 
