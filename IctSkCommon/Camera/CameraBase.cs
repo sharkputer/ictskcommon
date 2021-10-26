@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using IctSkCommon.Utils;
 using log4net;
 
 namespace IctSkCommon.Camera
@@ -141,7 +142,7 @@ namespace IctSkCommon.Camera
             }
             catch (Exception ex)
             {
-                log.Error("[SendPtzCommand] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendPtzCommand] Exception ==> " + ex.Message);
                 return;
             }
 

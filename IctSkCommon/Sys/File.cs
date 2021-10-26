@@ -158,5 +158,10 @@ namespace IctSkCommon.Sys
             }
 
         }
+
+        public static string[] LoadFileList(string FolderName, string pattern)
+        {
+            return Directory.GetFiles(FolderName, pattern);
+        }
     }
 }

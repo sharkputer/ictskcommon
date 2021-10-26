@@ -63,7 +63,7 @@ namespace IctSkCommon.Utils
             }
             catch(Exception ex)
             {
-                log.Error(ex.Message);
+                LogFile.WriteLog(ex.Message);
                 return false;
             }
 
@@ -87,7 +87,7 @@ namespace IctSkCommon.Utils
             }
             catch (Exception ex)
             {
-                log.Error(ex.Message);
+                LogFile.WriteLog(ex.Message);
                 return false;
             }
 
