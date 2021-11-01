@@ -51,7 +51,7 @@ namespace IctSkCommon
             String dbType = AppConfiguration.GetAppConfig("DB_Type");
 
             if (dbType != null)
-                Enum.TryParse(dbType, out DB_Type DBType);
+                DBType = (DB_Type)Enum.Parse(typeof(DB_Type), dbType);
         }
 
         public void LoadDBInfo(string key)
@@ -70,7 +70,7 @@ namespace IctSkCommon
             String dbType = AppConfiguration.GetAppConfig(key + "_Type");
 
             if (dbType != null)
-                Enum.TryParse(dbType, out DB_Type DBType);
+                DBType = (DB_Type)Enum.Parse(typeof(DB_Type), dbType);
         }
 
         public void SaveDBInfo()
@@ -99,6 +99,12 @@ namespace IctSkCommon
                     {
                         ret = $"Provider=tbprov.Tbprov; Location={DBIP},{DBPort};";
                         ret += $" Data Source={DBName};User ID={DBUser};Password={DBPwd}";
+                    }
+                    break;
+                case DB_Type.MS_SQL:
+                    {
+                        ret = $"server={DBIP};";
+                        ret += $"database={DBName};uid={DBUser};pwd={DBPwd}";
                     }
                     break;
                 case DB_Type.ORACLE:

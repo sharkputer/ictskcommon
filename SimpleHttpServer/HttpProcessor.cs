@@ -37,17 +37,21 @@ namespace SimpleHttpServer
         #region Public Methods
         public void HandleClient(TcpClient tcpClient)
         {
+            try
+            {
                 Stream inputStream = GetInputStream(tcpClient);
                 Stream outputStream = GetOutputStream(tcpClient);
                 HttpRequest request = GetRequest(inputStream, outputStream);
 
                 // route and handle the request...
-                HttpResponse response = RouteRequest(inputStream, outputStream, request);      
-          
-                Console.WriteLine("{0} {1}",response.StatusCode,request.Url);
+                HttpResponse response = RouteRequest(inputStream, outputStream, request);
+
+                Console.WriteLine("{0} {1}", response.StatusCode, request.Url);
                 // build a default response for errors
-                if (response.Content == null) {
-                    if (response.StatusCode != "200") {
+                if (response.Content == null)
+                {
+                    if (response.StatusCode != "200")
+                    {
                         response.ContentAsUTF8 = string.Format("{0} {1} <p> {2}", response.StatusCode, request.Url, response.ReasonPhrase);
                     }
                 }
@@ -60,7 +64,12 @@ namespace SimpleHttpServer
 
                 inputStream.Close();
                 inputStream = null;
-
+            }
+            catch(Exception ex)
+            {
+                log.Error(ex.Message);
+                return;
+            }
         }
 
         // this formats the HTTP response...
@@ -76,11 +85,21 @@ namespace SimpleHttpServer
 
             response.Headers["Content-Length"] = response.Content.Length.ToString();
 
-            Write(stream, string.Format("HTTP/1.0 {0} {1}\r\n",response.StatusCode,response.ReasonPhrase));
-            Write(stream, string.Join("\r\n", response.Headers.Select(x => string.Format("{0}: {1}", x.Key, x.Value))));
-            Write(stream, "\r\n\r\n");
+            try
+            {
+                Write(stream, string.Format("HTTP/1.0 {0} {1}\r\n", response.StatusCode, response.ReasonPhrase));
+                Write(stream, string.Join("\r\n", response.Headers.Select(x => string.Format("{0}: {1}", x.Key, x.Value))));
+                Write(stream, "\r\n\r\n");
 
-            stream.Write(response.Content, 0, response.Content.Length);       
+                stream.Write(response.Content, 0, response.Content.Length);
+
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex.Message);
+                return;
+            }
+            
         }
 
         public void AddRoute(Route route)
@@ -94,23 +113,41 @@ namespace SimpleHttpServer
 
         private static string Readline(Stream stream)
         {
+
             int next_char;
             string data = "";
-            while (true)
+
+            try
             {
-                next_char = stream.ReadByte();
-                if (next_char == '\n') { break; }
-                if (next_char == '\r') { continue; }
-                if (next_char == -1) { Thread.Sleep(1); continue; };
-                data += Convert.ToChar(next_char);
+                while (true)
+                {
+                    next_char = stream.ReadByte();
+                    if (next_char == '\n') { break; }
+                    if (next_char == '\r') { continue; }
+                    if (next_char == -1) { Thread.Sleep(1); continue; };
+                    data += Convert.ToChar(next_char);
+                }
+            }
+            catch(Exception ex)
+            {
+                log.Error(ex.Message);
+                return "";
             }
             return data;
         }
 
         private static void Write(Stream stream, string text)
         {
-            byte[] bytes = Encoding.UTF8.GetBytes(text);
-            stream.Write(bytes, 0, bytes.Length);
+            try
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(text);
+                stream.Write(bytes, 0, bytes.Length);
+            }
+            catch(Exception ex)
+            {
+                log.Error(ex.Message);
+                return;
+            }            
         }
 
         protected virtual Stream GetOutputStream(TcpClient tcpClient)
