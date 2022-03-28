@@ -77,7 +77,7 @@ namespace IctSkCommon.Client
 
 
 
-        TimeOutSocket connSock = new TimeOutSocket();
+        //TimeOutSocket connSock = new TimeOutSocket();
         string ip = string.Empty;
         int port = 0;
         public synTcp(string ip, int port)
@@ -86,19 +86,25 @@ namespace IctSkCommon.Client
             this.port = port;
         }
 
-        public byte[] send(byte[] data, int ConnTimeoutMSec = 10000, int RecvTimeOutMSec = 10000)
+        public byte[] send(byte[] data, int timeout = 15000)
         {
             byte[] RecvData = null;
             TcpClient tcpclient = null;
             NetworkStream stream = null;
             try
             {
-                IPEndPoint remoteEndPoint = new IPEndPoint(IPAddress.Parse(ip), port);
+                //IPEndPoint remoteEndPoint = new IPEndPoint(IPAddress.Parse(ip), port);
 
-                tcpclient = connSock.Connect(remoteEndPoint, ConnTimeoutMSec);
-                tcpclient.ReceiveTimeout = RecvTimeOutMSec;
-
+                tcpclient = new TcpClient(ip, port);
+                tcpclient.ReceiveTimeout = timeout;
                 stream = tcpclient.GetStream();
+
+                if (!tcpclient.Connected)
+                {
+                    LogFile.WriteLog($"send() Error : {ip}:{port} -> Connected Failed", "synTcpError");
+                    return RecvData;
+                }
+
                 stream.Write(data, 0, data.Length);
 
                 RecvData = new byte[4096];
@@ -116,8 +122,17 @@ namespace IctSkCommon.Client
             {
                 try
                 {
-                    stream.Close();
-                    tcpclient.Close();
+                    if (stream != null)
+                    {
+                        stream.Close();
+                        stream.Dispose();
+                    }
+
+                    if (tcpclient != null)
+                    {
+                        tcpclient.Close();
+                    }
+
                 }
                 catch { }
             }

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Configuration;
 using System.Windows;
 using IniFileParser.Model;
-
+using System.IO;
 
 namespace IctSkCommon.Utils
 {
@@ -88,7 +88,16 @@ namespace IctSkCommon.Utils
 
         public static class INI
         {
-            public static string Path { get; set; }
+            static string _Path;
+            public static string Path
+            {
+                get { return _Path; }
+                set
+                {
+                    _Path = value;
+                    CheckINI(_Path);
+                }
+            }
 
             public static string GetValue(string section, string key, string OtherFilePath = "")
             {
@@ -97,7 +106,8 @@ namespace IctSkCommon.Utils
                 string return_INI = data[section][key];
 
                 if (return_INI == null || return_INI == "")
-                    throw new Exception("해당 설정 값이 존재하지 않습니다.");
+                    return_INI = "";
+                //    throw new Exception("해당 설정 값이 존재하지 않습니다.");
 
                 return return_INI;
             }
@@ -113,6 +123,21 @@ namespace IctSkCommon.Utils
 
                 data[section][key] = value;
                 parser.WriteFile(OtherFilePath.Length > 0 ? OtherFilePath : Path, data, Encoding.Default);
+            }
+
+            static void CheckINI(string path)
+            {
+                FileInfo fi = new FileInfo($"{AppDomain.CurrentDomain.BaseDirectory}{path}");
+
+                if (!Directory.Exists(fi.DirectoryName))
+                    Directory.CreateDirectory(fi.DirectoryName);
+
+                if (!fi.Exists)
+                {
+                    IniFileParser.IniFileParser parser = new IniFileParser.IniFileParser();
+                    IniData data = new IniData();
+                    parser.WriteFile(path, data, Encoding.Default);
+                }
             }
         }
 

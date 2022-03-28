@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media;
 using Telerik.Windows.Controls;
 using DColor = System.Drawing.Color;
 using MColor = System.Windows.Media.Color;
@@ -86,8 +87,8 @@ namespace IctSkCommon.Display
             double resultsaturation = 0;
             double resultvalue = 0;
 
-            ColorToHSV(ToDrawindColor(oldclr), out oldhue, out oldsaturation, out oldvalue);
-            ColorToHSV(ToDrawindColor(newclr), out newhue, out newsaturation, out newvalue);
+            ColorToHSV(ToDrawingColor(oldclr), out oldhue, out oldsaturation, out oldvalue);
+            ColorToHSV(ToDrawingColor(newclr), out newhue, out newsaturation, out newvalue);
 
             resulthue = newhue;
             resultsaturation = oldsaturation;
@@ -113,7 +114,7 @@ namespace IctSkCommon.Display
             return MColor.FromArgb(clr.A, clr.R, clr.G, clr.B);
         }
 
-        public static DColor ToDrawindColor(MColor clr)
+        public static DColor ToDrawingColor(MColor clr)
         {
             return DColor.FromArgb(clr.A, clr.R, clr.G, clr.B);
         }
@@ -174,6 +175,20 @@ namespace IctSkCommon.Display
 
         }
 
+        #region [ SolidColorBrush ]
 
+        public static SolidColorBrush String2SolidColorBrush(string colorcode)
+        {
+            return new BrushConverter().ConvertFromString(colorcode) as SolidColorBrush;
+        }
+
+        public static string SolidColorBrush2String(SolidColorBrush colorcode)
+        {
+            return colorcode.ToString();
+        }
+
+
+
+        #endregion
     }
 }
