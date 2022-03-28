@@ -1,4 +1,5 @@
 ﻿using IctSkCommon.Utils;
+using MySqlConnector;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -129,6 +130,130 @@ namespace IctSkCommon
             }
 
             return ret;
+        }
+
+        public bool ExcuteNonQuery(string QueryStr)
+        {
+            bool Ret = false;
+
+            switch(DBType)
+            {
+                case DB_Type.MY_SQL:
+                    {
+                        Ret = Run.MySql.ExcuteNonQuery(GetConnectString(), QueryStr);
+                        break;
+                    }
+            }
+
+            return Ret;
+        }
+
+        public SqlData ExcuteQuery(string QueryStr)
+        {
+            SqlData sqldata = new SqlData();
+
+            switch(DBType)
+            {
+                case DB_Type.MY_SQL:
+                    {
+                        sqldata = Run.MySql.ExcuteQuery(GetConnectString(), QueryStr);
+                        break;
+                    }
+            }
+
+            return sqldata;
+        }
+
+        public class SqlData
+        {
+            public Dictionary<string, List<string>> Data = null;
+
+            public int ColumnCount
+            {
+                get { return Data == null ? 0 : Data.Count; }
+            }
+
+            public int RowCount
+            {
+                get { return Data == null ? 0 : Data.Last().Value.Count; }
+            }
+        }
+
+        static class Run
+        {
+            public static class MySql
+            {
+                public static bool ExcuteNonQuery(string ConnStr, string QueryStr)
+                {
+                    bool IsSuccess = false;
+
+                    try
+                    {
+                        using (MySqlConnection conn = new MySqlConnection(ConnStr))
+                        {
+                            conn.Open();
+                            MySqlCommand cmd = new MySqlCommand(@QueryStr, conn);
+                            int ret = cmd.ExecuteNonQuery();
+
+                            if (ret == 1)
+                                IsSuccess = true;
+
+                            LogFile.WriteLog($"NonQuery Result => \nQuery : {QueryStr},\nResult : {IsSuccess}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        IsSuccess = false;
+                        LogFile.WriteLog($"NonQuery Failed => \nQuery : {QueryStr},\nError : {ex.Message} ");
+                    }
+
+                    return IsSuccess;
+                }
+
+                public static SqlData ExcuteQuery(string ConnStr, string QueryStr)
+                {
+                    SqlData sqldata = new SqlData();
+
+                    try
+                    {
+                        using (MySqlConnection conn = new MySqlConnection(ConnStr))
+                        {
+                            conn.Open();
+                            MySqlCommand cmd = new MySqlCommand(@QueryStr, conn);
+                            MySqlDataReader reader = cmd.ExecuteReader();
+
+                            sqldata.Data = new Dictionary<string, List<string>>();
+
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                sqldata.Data.Add(reader.GetName(i), new List<string>());
+                            }
+
+                            string LastKey = "";
+                            if (reader.HasRows)
+                            {
+                                while (reader.Read())
+                                {
+                                    foreach (KeyValuePair<string, List<string>> readone in sqldata.Data)
+                                    {
+                                        readone.Value.Add(reader[readone.Key].ToString());
+                                        LastKey = readone.Key;
+                                    }
+                                }
+                            }
+
+                            LogFile.WriteLog($"Query Result => \nQuery : {QueryStr},\nResult Row Count : {sqldata.RowCount}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        sqldata.Data = null;
+                        LogFile.WriteLog($"NonQuery Failed => \nQuery : {QueryStr},\nError : {ex.Message} ");
+                    }
+
+                    return sqldata;
+                }
+            }
         }
     }
 }
