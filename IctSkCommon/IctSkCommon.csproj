@@ -57,6 +57,12 @@
     <Reference Include="Telerik.Windows.Controls">
       <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Controls.dll</HintPath>
     </Reference>
+    <Reference Include="Telerik.Windows.Controls.Navigation">
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Controls.Navigation.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Windows.Controls.RibbonView">
+      <HintPath>C:\Program Files (x86)\Progress\Telerik UI for WPF R2 2019\Binaries.NoXaml\WPF45\Telerik.Windows.Controls.RibbonView.dll</HintPath>
+    </Reference>
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
@@ -64,7 +70,10 @@
     <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Client\synTcp.cs" />
     <Compile Include="Client\TcpThread.cs" />
+    <Compile Include="Dialog\RadSimpleDialog.cs" />
+    <Compile Include="Dialog\SimpleFileDialog.cs" />
     <Compile Include="Display\ColorEdit.cs" />
+    <Compile Include="Display\Font.cs" />
     <Compile Include="Display\Screen.cs" />
     <Compile Include="Sys\File.cs" />
     <Compile Include="Sys\HardWare.cs" />
@@ -90,6 +99,7 @@
     <Compile Include="RelayCommand.cs" />
     <Compile Include="DatabaseInfo.cs" />
     <Compile Include="Utils\AESEncrypt.cs" />
+    <Compile Include="Utils\Clipboard.cs" />
     <Compile Include="Utils\IctSkUtils.cs" />
     <Compile Include="Utils\ImageUtils.cs" />
     <Compile Include="Utils\INIFileManager.cs" />
@@ -97,6 +107,7 @@
     <Compile Include="Utils\LogWriter.cs" />
     <Compile Include="Utils\Security.cs" />
     <Compile Include="Utils\Setting.cs" />
+    <Compile Include="Utils\ThreadSafe.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="IniFileParserStandard">
@@ -109,5 +120,6 @@
       <Version>13.0.1</Version>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

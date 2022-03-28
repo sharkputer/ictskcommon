@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
@@ -131,6 +132,52 @@ namespace IctSkCommon.Sys
             return MacAddressList;
         }
 
+        public static List<string> GetIPList()
+        {
+            List<string> IPList = new List<string>();
+
+            var ipentry = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+
+            foreach (var ip in ipentry.AddressList)
+            {
+                if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                {
+                    IPList.Add(ip.ToString());
+                }
+            }
+
+            return IPList;
+        }
+
         #endregion
+
+        public static bool IsTcpPortAvailable(string tcpIP, int tcpPort)
+        {
+            var ipgp = IPGlobalProperties.GetIPGlobalProperties();
+
+            // Check ActiveConnection ports
+            TcpConnectionInformation[] conns = ipgp.GetActiveTcpConnections();
+            foreach (var cn in conns)
+            {
+                if (cn.LocalEndPoint.Address.ToString() == tcpIP &&
+                    cn.LocalEndPoint.Port == tcpPort) 
+                {
+                    return false;
+                }
+            }
+
+            // Check LISTENING ports
+            IPEndPoint[] endpoints = ipgp.GetActiveTcpListeners();
+            foreach (var ep in endpoints)
+            {
+                if (ep.Address.ToString() == tcpIP &&
+                    ep.Port == tcpPort)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
     }
 }
