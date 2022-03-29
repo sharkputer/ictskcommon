@@ -15,8 +15,8 @@ namespace IctSkCommon
             ORACLE,
             MS_SQL,
             TIBERO,
-            MY_SQL,
-            MARIA_DB,
+            MY_SQL, // 해당 데이터 베이스 사용 시 System.Runtime.CompilerServices.Unsafe 설치 필수 (Nuget)
+            MARIA_DB, // 해당 데이터 베이스 사용 시 System.Runtime.CompilerServices.Unsafe 설치 필수
             POSTGRESQL,
         };
 
@@ -124,7 +124,7 @@ namespace IctSkCommon
                 case DB_Type.MY_SQL:
                 case DB_Type.MARIA_DB:
                     {
-                        ret = $"server={DBIP};port={DBPort};user={DBUser};password={DBPwd};database={DBName};persistsecurityinfo=True;SslMode=none;";
+                        ret = $"Server={DBIP};Port={DBPort};User ID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;";
                     }
                     break;
             }
@@ -139,6 +139,7 @@ namespace IctSkCommon
             switch(DBType)
             {
                 case DB_Type.MY_SQL:
+                case DB_Type.MARIA_DB:
                     {
                         Ret = Run.MySql.ExcuteNonQuery(GetConnectString(), QueryStr);
                         break;
@@ -155,6 +156,7 @@ namespace IctSkCommon
             switch(DBType)
             {
                 case DB_Type.MY_SQL:
+                case DB_Type.MARIA_DB:
                     {
                         sqldata = Run.MySql.ExcuteQuery(GetConnectString(), QueryStr);
                         break;
