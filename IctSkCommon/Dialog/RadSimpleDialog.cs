@@ -18,7 +18,7 @@ namespace IctSkCommon.Dialog
             {
                 Content = content,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = buttoncontent,
                 WindowStyle = style
@@ -33,7 +33,7 @@ namespace IctSkCommon.Dialog
             {
                 Content = content,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = okbuttoncontent,
                 CancelButtonContent = cancelbuttoncontent,
@@ -66,7 +66,7 @@ namespace IctSkCommon.Dialog
             {
                 Content = image,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = buttoncontent,
                 WindowStyle = style
@@ -80,7 +80,7 @@ namespace IctSkCommon.Dialog
             {
                 Content = content,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = buttoncontent,
                 WindowStyle = style
@@ -95,7 +95,7 @@ namespace IctSkCommon.Dialog
             {
                 Content = content,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = okbuttoncontent,
                 CancelButtonContent = cancelbuttoncontent,
@@ -130,7 +130,7 @@ namespace IctSkCommon.Dialog
                 IconTemplate = new System.Windows.DataTemplate(),
                 Content = image,
                 Header = header,
-                DialogStartupLocation = WindowStartupLocation.CenterOwner,
+                DialogStartupLocation = OwnerWin == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
                 Owner = OwnerWin,
                 OkButtonContent = buttoncontent,
                 WindowStyle = style
