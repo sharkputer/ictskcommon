@@ -197,7 +197,7 @@ namespace IctSkCommon
                             MySqlCommand cmd = new MySqlCommand(@QueryStr, conn);
                             int ret = cmd.ExecuteNonQuery();
 
-                            if (ret == 1)
+                            if (ret >= 0)
                                 IsSuccess = true;
 
                             LogFile.WriteLog($"NonQuery Result => \nQuery : {QueryStr},\nResult : {IsSuccess}");
