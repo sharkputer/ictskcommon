@@ -70,10 +70,12 @@
     <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Client\synTcp.cs" />
     <Compile Include="Client\TcpThread.cs" />
+    <Compile Include="Client\WebRequest.cs" />
     <Compile Include="Dialog\RadSimpleDialog.cs" />
     <Compile Include="Dialog\SimpleFileDialog.cs" />
     <Compile Include="Display\ColorEdit.cs" />
     <Compile Include="Display\Font.cs" />
+    <Compile Include="Display\Localization.cs" />
     <Compile Include="Display\Screen.cs" />
     <Compile Include="Sys\File.cs" />
     <Compile Include="Sys\HardWare.cs" />
@@ -126,6 +128,5 @@
       <Version>6.0.0</Version>
     </PackageReference>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
