@@ -44,7 +44,7 @@ namespace IctSkCommon.Client
 
         ~TcpThread()
         {
-            thread.Abort();
+            thread.Interrupt(); // abort 금지
         }
 
         string ip = string.Empty;
