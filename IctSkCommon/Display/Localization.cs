@@ -79,9 +79,20 @@ namespace IctSkCommon.Display
                         return "비어 있음";
                     case "GridViewFilterIsNotEmpty":
                         return "비어 있지 않음";
-                        #endregion
+                    #endregion
 
-                        
+                    #region [ RadRibbonWindow ]
+
+                    case "RibbonWindowClose":
+                        return "닫기";
+                    case "RibbonWindowMaximize":
+                        return "최대화";
+                    case "RibbonWindowMinimize":
+                        return "최소화";
+                    case "RibbonWindowRestoreDown":
+                        return "이전 크기로 복원";
+
+                        #endregion
                 }
                 return base.GetStringOverride(key);
             }
