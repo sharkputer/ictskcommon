@@ -13,13 +13,8 @@ namespace IctSkCommon.Client
     {
         public class ResponseData
         {
-            public enum DataState
-            {
-                Success,
-                Fail,
-            }
 
-            public DataState State = DataState.Fail;
+            public bool IsSuccess { get; set; } = false;
             public string Response = null;
             public Exception Ex = null;
         }
@@ -45,14 +40,50 @@ namespace IctSkCommon.Client
                 using (Stream dataStream = response.GetResponseStream())
                 using (StreamReader reader = new StreamReader(dataStream))
                 {
-                    ret.State = ResponseData.DataState.Success;
+                    ret.IsSuccess = true;
                     ret.Response = reader.ReadToEnd();
                 }
 
             }
             catch(Exception ex)
             {
-                ret.State = ResponseData.DataState.Fail;
+                ret.IsSuccess = false;
+                ret.Ex = ex;
+            }
+
+            return ret;
+        }
+
+        public static ResponseData RequestPost(string url, MultipartFormBuilder multipart, int timeoutms = 3000)
+        {
+            ResponseData ret = new ResponseData();
+
+            try
+            {
+                WebRequest request = WebRequest.Create(url);
+                request.Timeout = timeoutms;
+                request.Method = "POST";
+                request.ContentType = multipart.ContentType;
+
+                using (StreamWriter writer = new StreamWriter(request.GetRequestStream()))
+                using (MemoryStream stream = multipart.GetStream()) 
+                {
+                    writer.Write(stream.ToArray());
+                    writer.Flush();
+                }
+
+                using (WebResponse response = request.GetResponse())
+                using (Stream dataStream = response.GetResponseStream())
+                using (StreamReader reader = new StreamReader(dataStream))
+                {
+                    ret.IsSuccess = true;
+                    ret.Response = reader.ReadToEnd();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ret.IsSuccess = false;
                 ret.Ex = ex;
             }
 
