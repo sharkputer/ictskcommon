@@ -362,6 +362,12 @@
             </para>
             </remarks>
         </member>
+        <member name="M:log4net.Appender.AdoNetAppender.Prepare(System.Data.IDbCommand)">
+            <summary>
+            Prepare entire database command object to be executed.
+            </summary>
+            <param name="dbCmd">The command to prepare.</param>
+        </member>
         <member name="M:log4net.Appender.AdoNetAppender.GetLogStatement(log4net.Core.LoggingEvent)">
             <summary>
             Formats the log message into database statement text.

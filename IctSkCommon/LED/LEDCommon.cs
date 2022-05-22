@@ -654,6 +654,7 @@ namespace IctSkCommon.LED
                 public enum Code
                 {
                     NonMatch = 0,
+                    CheckProgram = 1,
                     ModBasicPicture = 1000,
                     ModStopSignalPicture = 1001,
                     ModStopLineEventSign = 1002,
@@ -774,6 +775,7 @@ namespace IctSkCommon.LED
                         Success = 0,
                         RequestError = 1,
                         NonMatchCode = 2,
+                        NotUseDB = 3,
                         LoginSuccess = 10000,
                         LoginFail = 10001,
                     }
