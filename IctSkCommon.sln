@@ -9,8 +9,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleHttpServer", "SimpleH
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EncryptionTest", "EncryptionTest\EncryptionTest.csproj", "{230C603D-D6EF-4C3E-B866-30AC04849052}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LEDCommon", "LEDCommon\LEDCommon.csproj", "{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,14 +41,6 @@ Global
 		{230C603D-D6EF-4C3E-B866-30AC04849052}.Release|Any CPU.Build.0 = Release|Any CPU
 		{230C603D-D6EF-4C3E-B866-30AC04849052}.Release|x86.ActiveCfg = Release|Any CPU
 		{230C603D-D6EF-4C3E-B866-30AC04849052}.Release|x86.Build.0 = Release|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Debug|x86.Build.0 = Debug|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Release|x86.ActiveCfg = Release|Any CPU
-		{E435EA3D-8484-49C0-8AC6-95ADBE69B6FE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

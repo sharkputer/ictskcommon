@@ -44,7 +44,8 @@ namespace IctSkCommon.Client
 
         ~TcpThread()
         {
-            thread.Interrupt(); // abort 금지
+            IsThreadContinue = false;
+            thread.Join();
         }
 
         string ip = string.Empty;
@@ -99,18 +100,20 @@ namespace IctSkCommon.Client
         }
 
         public Thread thread;
+        bool IsThreadContinue = false;
         public void RunThread()
         {
+            IsThreadContinue = true;
             thread = new Thread(() => Run(this));
             thread.Start();
         }
 
 
-        public static void Run(object obj)
+        public void Run(object obj)
         {
             TcpThread tcpthread = (TcpThread)obj;
 
-            while (true)
+            while (IsThreadContinue)
             {
                 if (tcpthread.CountQueue() > 0)
                 {
