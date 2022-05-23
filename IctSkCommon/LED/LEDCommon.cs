@@ -101,6 +101,7 @@ namespace IctSkCommon.LED
             public enum Command
             {
                 SendSign,
+                ClearSign,
             }
 
             public enum Room
@@ -158,6 +159,34 @@ namespace IctSkCommon.LED
                 public StayTime StayTimeValue { get; set; }
                 public Effect EffectValue { get; set; }
                 public EffectSpeed EffectSpeedValue { get; set; }
+            }
+
+            public static TcpCommon ClearText(LEDMaker maker, string ip, int port)
+            {
+                TcpCommon client = null;
+
+                switch (maker)
+                {
+                    case LEDMaker.Adtronic:
+                        {
+                            client = Adtronic.ClearRoom(ip, port);
+                            break;
+                        }
+                    case LEDMaker.Dabit:
+                        {
+                            //client = Dabit.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
+                            break;
+                        }
+                    case LEDMaker.Dreamtech:
+                        {
+                            //client = Dreamtech.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
+                            break;
+                        }
+                }
+
+
+
+                return client;
             }
 
             /// 글자는 100글자 까지만
