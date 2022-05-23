@@ -69,7 +69,7 @@ namespace IctSkCommon.LED
         public enum EffectClose
         {
             Stop = 15,
-            MOveLeft = 0,
+            MoveLeft = 0,
         }
 
         public enum StayTime
@@ -106,14 +106,13 @@ namespace IctSkCommon.LED
 
             #region [ Func ]
 
-            public override void MessageReceived(object sender, MessageReceivedEventArgs args)
-            {
-                base.MessageReceived(sender, args);
+            //public override void MessageReceived(object sender, MessageReceivedEventArgs args)
+            //{
+            //    base.MessageReceived(sender, args);
+            //    CheckResponse();
+            //}
 
-
-            }
-
-            void CheckResponse()
+            public void CheckResponse()
             {
                 if (Response.Count >= 16)
                 {
@@ -127,8 +126,9 @@ namespace IctSkCommon.LED
 
             public LEDTcpAdtronic(string ip, int port) : base(ip, port)
             {
-
+                
             }
+
         }
 
         public static TcpCommon CommonSend(string ip, int port, LEDCommon.Room room, string text, List<LEDCommon.TextColor> textcolor, LEDCommon.StayTime staytime, LEDCommon.Effect effect, LEDCommon.EffectSpeed effectspeed)
@@ -196,6 +196,36 @@ namespace IctSkCommon.LED
             LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
             client.Connect();
             client.Send(buf);
+            client.CheckResponse();
+            client.Disconnect();
+
+            return client;
+        }
+
+        public static LEDTcpAdtronic ClearRoom(string ip, int port)
+        {
+            byte[] buf = new byte[16];
+            Array.Clear(buf, 0, buf.Length);
+            int len = 6;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+            buf[3] = (byte)Command.RemoveAllRoom;
+
+            int sum = 0;
+
+            for (int i = 0; i < (len - 2); i++)
+                sum += buf[i];
+
+            buf[4] = (byte)sum;
+            buf[5] = ETX;
+
+            LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
+            client.Connect();
+            client.Send(buf);
+            client.CheckResponse();
+            client.Disconnect();
 
             return client;
         }

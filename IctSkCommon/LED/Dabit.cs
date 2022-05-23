@@ -96,12 +96,12 @@ namespace IctSkCommon.LED
 
             #region [ Func ]
 
-            public override void MessageReceived(object sender, MessageReceivedEventArgs args)
-            {
-                base.MessageReceived(sender, args);
+            //public override void MessageReceived(object sender, MessageReceivedEventArgs args)
+            //{
+            //    base.MessageReceived(sender, args);
 
 
-            }
+            //}
 
             void CheckResponse()
             {
@@ -179,7 +179,7 @@ namespace IctSkCommon.LED
             buf[buf.Length - 1] = ETX;
 
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
-            client.Connect();
+            //client.Connect();
             client.Send(buf);
 
             return client;
