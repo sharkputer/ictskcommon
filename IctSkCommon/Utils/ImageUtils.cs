@@ -135,7 +135,7 @@ namespace IctSkCommon.Utils
             {
                 mem.Position = 0;
                 image.BeginInit();
-                image.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
+                //image.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
                 image.CacheOption = BitmapCacheOption.OnLoad;
                 image.UriSource = null;
                 image.StreamSource = mem;
