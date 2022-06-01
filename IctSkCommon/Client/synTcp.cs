@@ -39,6 +39,8 @@ namespace IctSkCommon.Client
 
                     if (Response[i] == 0)
                         ZeroSkipCount++;
+                    else
+                        ZeroSkipCount = 0;
 
                     if (ZeroSkipCount == ZeroSkipMax)
                     {
@@ -48,7 +50,7 @@ namespace IctSkCommon.Client
 
                 }
 
-                return BitConverter.ToString(Bytes, 0, StopPos - ZeroSkipMax);
+                return BitConverter.ToString(Bytes, 0, StopPos - ZeroSkipMax + 1);
             }
         }
 
@@ -56,7 +58,7 @@ namespace IctSkCommon.Client
 
         #region [ Fucn IctSkTcpClient ]
 
-        //public synTcp Client = null;
+        public synTcp Client = null;
 
         //public void Connect()
         //{
@@ -76,55 +78,66 @@ namespace IctSkCommon.Client
         //    }
         //}
 
-        //public void Send(byte[] data)
-        //{
-        //    byte[] Res = Client.send(data, 5000);
+        public void Send(byte[] data)
+        {
+            try
+            {
+                byte[] Res = Client.send(data, 5000);
 
-        //    if (Res != null)
-        //    {
-        //        foreach (byte bt in Res)
-        //        {
-        //            Response.Add(bt);
-        //        }
-        //    }
-
-
-        //}
+                if (Res != null)
+                {
+                    foreach (byte bt in Res)
+                    {
+                        Response.Add(bt);
+                    }
+                }
+            }
+            catch(Exception ex)
+            {
+                Ex = ex;
+                IsSuccess = false;
+            }
+        }
 
         #endregion
 
         #region [ Fucn IctSkTcpClient ]
 
-        public IctSkTcpClient Client = null;
+        //public IctSkTcpClient Client = null;
 
-        public void Connect()
-        {
-            if (Client != null)
-            {
-                try { Client.Connect(); }
-                catch (Exception ex) { Ex = ex; }
-            }
-        }
+        //public delegate void DelReceiveCheckData();
+        //public event DelReceiveCheckData OnReceiveCheck;
 
-        public void Disconnect()
-        {
-            if (Client.Connected)
-            {
-                try { Client.Close(); }
-                catch { }
-            }
-        }
+        //public void Connect()
+        //{
+        //    if (Client != null)
+        //    {
+        //        try { Client.Connect(); }
+        //        catch (Exception ex) { Ex = ex; }
+        //    }
+        //}
 
-        public void Send(byte[] data)
-        {
-            Client.Send(data, data.Length);
-        }
+        //public void Disconnect()
+        //{
+        //    if (Client.Connected)
+        //    {
+        //        try { Client.Close(); }
+        //        catch { }
+        //    }
+        //}
 
-        public void RecvEvent(byte[] data, int len)
-        {
-            for (int i = 0; i < len; i++)
-                Response.Add(data[i]);
-        }
+        //public void Send(byte[] data)
+        //{
+        //    Client.Send(data, data.Length);
+        //}
+
+        //public void RecvEvent(byte[] data, int len)
+        //{
+        //    for (int i = 0; i < len; i++)
+        //        Response.Add(data[i]);
+
+        //    OnReceiveCheck.Invoke();
+        //}
 
         #endregion
 
@@ -193,7 +206,10 @@ namespace IctSkCommon.Client
             //Client.Events.ExceptionEncountered += ExceptionThrowed;
             //Client.Callbacks.SyncRequestReceived = SyncRequestReceived;
 
-            Client = new IctSkTcpClient(ip, port);
+            //Client = new IctSkTcpClient(ip, port);
+            //Client.OnReceiveData += RecvEvent;
+
+            Client = new synTcp(ip, port);
         }
 
 
@@ -290,26 +306,32 @@ namespace IctSkCommon.Client
 
                 if (!tcpclient.Connected)
                 {
-                    LogFile.WriteLog($"send() Error : {ip}:{port} -> Connected Failed", "synTcpError");
-                    return RecvData;
+                    //LogFile.WriteLog($"send() Error : {ip}:{port} -> Connected Failed", "synTcpError");
+                    throw new Exception($"send() Error : {ip}:{port} -> Connected Failed");
+                    
                 }
 
                 stream.Write(data, 0, data.Length);
 
                 RecvData = new byte[1460];
                 stream.Read(RecvData, 0, RecvData.Length);
-                stream.Close();
 
             }
             catch (Exception e)
             {
-                RecvData = null;
-                LogFile.WriteLog($"send() Error : {ip}:{port} -> {e.Message}", "synTcpError");
+                throw new Exception($"send() Error : {ip}:{port} -> {e.Message}");
+                
+                //LogFile.WriteLog($"send() Error : {ip}:{port} -> {e.Message}", "synTcpError");
             }
             finally
             {
                 try
                 {
+                    if (stream != null)
+                    {
+                        stream.Close();
+                        stream.Dispose();
+                    }
 
                     if (tcpclient != null)
                     {

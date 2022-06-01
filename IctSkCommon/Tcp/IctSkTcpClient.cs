@@ -52,7 +52,16 @@ namespace IctSkCommon.Tcp
             if (!Connected)
                 return;
 
-            stream.Write(data, 0, data.Length);
+            try
+            {
+                stream.Write(data, 0, data.Length);
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+
         }
 
         /// <summary>
@@ -64,17 +73,28 @@ namespace IctSkCommon.Tcp
             {
                 try
                 {
-                    byte[] receiveData = new byte[RECEIVE_BYTE];
-                    int got = stream.Read(receiveData, 0, receiveData.Length);
+                    if (client.Connected)
+                    {
+                        byte[] receiveData = new byte[RECEIVE_BYTE];
+                        int got = stream.Read(receiveData, 0, receiveData.Length);
 
-                    if (got <= 0)
+                        if (got <= 0)
+                        {
+                            EndSocket("연결 종료");
+                            break;
+                        }
+
+                        if (OnReceiveData != null)
+                            OnReceiveData.Invoke(receiveData, got);
+                    }
+                    else
                     {
                         EndSocket("연결 종료");
                         break;
                     }
+                        
 
-                    if(OnReceiveData != null)
-                        OnReceiveData.Invoke(receiveData, got);
+                    
                 }
                 catch (Exception e)
                 {
@@ -86,7 +106,7 @@ namespace IctSkCommon.Tcp
 
         protected void EndSocket(string msg)
         {
-            System.Diagnostics.Debug.WriteLine("**** EndSocket 연결 종료 : {ip}:{port}, {msg}");
+            System.Diagnostics.Debug.WriteLine($"**** EndSocket 연결 종료 : {ip}:{port}, {msg}");
 
             if(OnSocketConnect != null)
                 OnSocketConnect.Invoke(new EventSocketData(false, ip, port, msg));

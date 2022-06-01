@@ -6253,14 +6253,16 @@ namespace IctSkCommon.Camera
         [StructLayoutAttribute(LayoutKind.Explicit)]
         public struct WIFI_AUTH_PARAM
         {
-            [FieldOffsetAttribute(0)]
-            public UNION_EAP_TTLS EAP_TTLS;//WPA-enterprise/WPA2-enterpris模式适用
+            /// 弥己绕 (Shark)
+            /// RadRichTextBox 荤侩矫 秦寸 备炼眉客 面倒 巢
+   //         [FieldOffsetAttribute(0)]
+   //         public UNION_EAP_TTLS EAP_TTLS;//WPA-enterprise/WPA2-enterpris模式适用
 			
-            [FieldOffsetAttribute(0)]
-            public UNION_EAP_PEAP EAP_PEAP; //WPA-enterprise/WPA2-enterpris模式适用
+   //         [FieldOffsetAttribute(0)]
+   //         public UNION_EAP_PEAP EAP_PEAP; //WPA-enterprise/WPA2-enterpris模式适用
 
-			[FieldOffsetAttribute(0)]
-            public UNION_EAP_TLS EAP_TLS; 
+			//[FieldOffsetAttribute(0)]
+   //         public UNION_EAP_TLS EAP_TLS; 
         }
 
         [StructLayoutAttribute(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
