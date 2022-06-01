@@ -174,7 +174,7 @@ namespace IctSkCommon.LED
                         }
                     case LEDMaker.Dabit:
                         {
-                            //client = Dabit.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
+                            client = Dabit.ClearRoom(ip, port);
                             break;
                         }
                     case LEDMaker.Dreamtech:

@@ -114,7 +114,7 @@ namespace IctSkCommon.LED
 
             public void CheckResponse()
             {
-                if (Response.Count >= 16)
+                if (Response.Count >= 8)
                 {
                     if ((Response[4] == (byte)'O') &&
                         (Response[5] == (byte)'K'))
@@ -126,7 +126,7 @@ namespace IctSkCommon.LED
 
             public LEDTcpAdtronic(string ip, int port) : base(ip, port)
             {
-                
+                //OnReceiveCheck += CheckResponse;
             }
 
         }
@@ -194,10 +194,12 @@ namespace IctSkCommon.LED
             buf[550] = ETX;
 
             LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
-            client.Connect();
+            //client.Connect();
+            //client.Send(buf);
+            //client.Disconnect();
+
             client.Send(buf);
             client.CheckResponse();
-            client.Disconnect();
 
             return client;
         }
@@ -222,10 +224,13 @@ namespace IctSkCommon.LED
             buf[5] = ETX;
 
             LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
-            client.Connect();
+            //client.Connect();
+            //client.Send(buf);
+            //client.CheckResponse();
+            //client.Disconnect();
+
             client.Send(buf);
             client.CheckResponse();
-            client.Disconnect();
 
             return client;
         }

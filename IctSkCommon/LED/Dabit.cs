@@ -103,7 +103,7 @@ namespace IctSkCommon.LED
 
             //}
 
-            void CheckResponse()
+            public void CheckResponse()
             {
                 if (Response.Count >= 8)
                 {
@@ -181,6 +181,48 @@ namespace IctSkCommon.LED
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
             //client.Connect();
             client.Send(buf);
+            client.CheckResponse();
+            
+
+            return client;
+        }
+
+        public static LEDTcpDabit SetRoomSize(string ip, int port, int size)
+        {
+            byte[] buf = new byte[9];
+            Array.Clear(buf, 0, buf.Length);
+
+            buf[0] = DLE;
+            buf[1] = STX;
+            buf[4] = 0x02;
+            buf[5] = (byte)Command.RegPageCount;
+            buf[6] = (byte)size;
+            buf[7] = DLE;
+            buf[8] = ETX;
+
+            LEDTcpDabit client = new LEDTcpDabit(ip, port);
+            client.Send(buf);
+            client.CheckResponse();
+
+            return client;
+        }
+
+        public static LEDTcpDabit ClearRoom(string ip, int port)
+        {
+            byte[] buf = new byte[9];
+            Array.Clear(buf, 0, buf.Length);
+
+            buf[0] = DLE;
+            buf[1] = STX;
+            buf[4] = 0x02;
+            buf[5] = (byte)Command.ClearPage;
+            buf[6] = 0x80;
+            buf[7] = DLE;
+            buf[8] = ETX;
+
+            LEDTcpDabit client = new LEDTcpDabit(ip, port);
+            client.Send(buf);
+            client.CheckResponse();
 
             return client;
         }

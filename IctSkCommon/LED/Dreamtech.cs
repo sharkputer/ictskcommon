@@ -85,7 +85,7 @@ namespace IctSkCommon.LED
 
             //}
 
-            void CheckResponse()
+            public void CheckResponse()
             {
                 if (Response.Count >= 16)
                 {
@@ -165,6 +165,7 @@ namespace IctSkCommon.LED
             LEDTcpDreamtech client = new LEDTcpDreamtech(ip, port);
             //client.Connect();
             client.Send(buf);
+            client.CheckResponse();
 
             return client;
 
