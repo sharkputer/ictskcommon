@@ -24,11 +24,11 @@ namespace IctSkCommon.LED
 
         public enum Room
         {
-            Room_1 = 0,
-            Room_2 = 1,
-            Room_3 = 2,
-            Room_4 = 3,
-            Room_5 = 4,
+            Room_1 = 1,
+            Room_2 = 2,
+            Room_3 = 3,
+            Room_4 = 4,
+            Room_5 = 5,
         }
 
         public enum TextColor
@@ -89,8 +89,8 @@ namespace IctSkCommon.LED
             {
                 if (Response.Count >= 16)
                 {
-                    if ((Response[12] == (byte)'O') &&
-                        (Response[11] == (byte)'K'))
+                    if ((Response[13] == (byte)'O') &&
+                        (Response[14] == (byte)'K'))
                         IsSuccess = true;
                 }
             }
@@ -132,9 +132,9 @@ namespace IctSkCommon.LED
 
             byte[] textbytes = Encoding.Default.GetBytes(text);
             byte[] textpropbytes = MakePropertyArray(text, textcolor);
-            int bodycrc = 2 + (textbytes.Length * 2);
+            int bodycrc = 2 + 11 + (textbytes.Length * 2);
 
-            byte[] buf = new byte[8 + bodycrc];
+            byte[] buf = new byte[6 + bodycrc];
             Array.Clear(buf, 0, buf.Length);
 
             buf[0] = SOH;
@@ -144,14 +144,17 @@ namespace IctSkCommon.LED
             buf[4] = (byte)(bodycrc >> 8);
             buf[5] = (byte)bodycrc;
             buf[6] = (byte)Command.SendPage;
-            buf[8] = (byte)room;
-            buf[9] = (byte)9; // 해당 번호 삭제
-            buf[10] = (byte)1; // 이전 이미지 지운 후
-            buf[12] = (byte)effect;
-            buf[13] = (byte)effectspeed;
-            buf[14] = (byte)staytime; // 초 단위
-            buf[16] = (byte)99; // 지속적인 표출
-            buf[17] = (byte)99; // 지속적인 표출
+            buf[7] = (byte)Encoding.Default.GetBytes("0")[0];
+            buf[8] = (byte)Encoding.Default.GetBytes(((int)room).ToString())[0];
+            buf[9] = (byte)Encoding.Default.GetBytes("0")[0]; // 해당 번호 삭제
+            buf[10] = (byte)Encoding.Default.GetBytes("0")[0]; ; // 이전 이미지 지운 후
+            buf[11] = (byte)Encoding.Default.GetBytes("0")[0]; 
+            buf[12] = (byte)Encoding.Default.GetBytes(((int)effect).ToString())[0];
+            buf[13] = (byte)Encoding.Default.GetBytes(((int)effectspeed).ToString())[0];
+            buf[14] = (byte)Encoding.Default.GetBytes(((int)staytime).ToString())[0];// 초 단위
+            buf[15] = (byte)Encoding.Default.GetBytes("0")[0];   
+            buf[16] = (byte)Encoding.Default.GetBytes("9")[0];
+            buf[17] = (byte)Encoding.Default.GetBytes("9")[0]; // 지속적인 표출
 
             Array.Copy(textbytes, 0, buf, 18, textbytes.Length);
             Array.Copy(textpropbytes, 0, buf, 18 + textbytes.Length, textpropbytes.Length);
@@ -164,7 +167,7 @@ namespace IctSkCommon.LED
 
             LEDTcpDreamtech client = new LEDTcpDreamtech(ip, port);
             //client.Connect();
-            client.Send(buf);
+            client.Send(buf, 14, true);
             client.CheckResponse();
 
             return client;
@@ -203,7 +206,7 @@ namespace IctSkCommon.LED
         static byte MakeProperty(TextColor textcolor)
         {
             // 속성 정보 참고
-            return (byte)((byte)textcolor | 0b00010000);
+            return (byte)((byte)textcolor | 0b00110000);
         }
     }
 }

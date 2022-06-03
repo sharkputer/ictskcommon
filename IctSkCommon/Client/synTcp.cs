@@ -78,11 +78,11 @@ namespace IctSkCommon.Client
         //    }
         //}
 
-        public void Send(byte[] data)
+        public void Send(byte[] data, int recvlen, bool MustWrite = false)
         {
             try
             {
-                byte[] Res = Client.send(data, 5000);
+                byte[] Res = Client.send(data, recvlen, MustWrite, 5000);
 
                 if (Res != null)
                 {
@@ -291,18 +291,19 @@ namespace IctSkCommon.Client
             this.port = port;
         }
 
-        public byte[] send(byte[] data, int timeout = 15000)
+        public byte[] send(byte[] data, int recvlen, bool MustWrite = false, int timeout = 15000)
         {
             byte[] RecvData = null;
             TcpClient tcpclient = null;
             NetworkStream stream = null;
             try
             {
-                //IPEndPoint remoteEndPoint = new IPEndPoint(IPAddress.Parse(ip), port);
+                IPEndPoint remoteEndPoint = new IPEndPoint(IPAddress.Parse(ip), port);
 
-                tcpclient = new TcpClient(ip, port);
+                tcpclient = new TcpClient();
                 tcpclient.ReceiveTimeout = timeout;
-                stream = tcpclient.GetStream();
+
+                tcpclient.Connect(remoteEndPoint);
 
                 if (!tcpclient.Connected)
                 {
@@ -311,10 +312,49 @@ namespace IctSkCommon.Client
                     
                 }
 
+
+
+                stream = tcpclient.GetStream();
+
+
                 stream.Write(data, 0, data.Length);
 
+                /// 바로 스트림에 Write를 할경우 임베디드 장비들은 해당 데이터를 못 받을 수 있으므로 응답데이터가 있을 때까지 주기적으로 시도한다.
+                /// 관악구청의 2개의 애드트로닉스 전광판에 해당 위의 현상 발생 (N2003, N6002)
+                if (MustWrite)
+                {
+                    int MaxCnt = 10;
+                    int Cnt = 0;
+                    while (!stream.DataAvailable)
+                    {
+                        Thread.Sleep(TimeSpan.FromMilliseconds(500));
+                        stream.Write(data, 0, data.Length);
+
+                        Cnt++;
+                        if (Cnt >= MaxCnt)
+                            break;
+                    }
+                }
+
                 RecvData = new byte[1460];
-                stream.Read(RecvData, 0, RecvData.Length);
+                int RecvDataPos = 0;
+
+                int Ret = 0;
+                byte[] RecvOnce = new byte[1460];
+
+                while ((Ret >= 0) &&
+                    ((RecvDataPos + 1) < recvlen))
+                {
+                    Ret = stream.Read(RecvOnce, 0, RecvOnce.Length);
+
+                    if (Ret < 0)
+                        break;
+
+                    Array.Copy(RecvOnce, 0, RecvData, RecvDataPos, Ret);
+                    RecvDataPos += Ret;
+                    Array.Clear(RecvOnce, 0, RecvOnce.Length);
+                    Thread.Sleep(TimeSpan.FromMilliseconds(100));
+                }
 
             }
             catch (Exception e)

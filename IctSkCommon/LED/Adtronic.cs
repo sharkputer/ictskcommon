@@ -88,12 +88,12 @@ namespace IctSkCommon.LED
         public enum EffectSpeed
         {
             // Slow
-            Speed_1 = 0,
-            Speed_2 = 1,
+            Speed_1 = 4,
+            Speed_2 = 3,
             Speed_3 = 2,
-            Speed_4 = 3,
+            Speed_4 = 1,
             // Fast
-            Speed_5 = 4,
+            Speed_5 = 0,
         }
 
         public class LEDTcpAdtronic : TcpCommon
@@ -198,7 +198,7 @@ namespace IctSkCommon.LED
             //client.Send(buf);
             //client.Disconnect();
 
-            client.Send(buf);
+            client.Send(buf, 8, true);
             client.CheckResponse();
 
             return client;
@@ -229,7 +229,7 @@ namespace IctSkCommon.LED
             //client.CheckResponse();
             //client.Disconnect();
 
-            client.Send(buf);
+            client.Send(buf, 8, true);
             client.CheckResponse();
 
             return client;
