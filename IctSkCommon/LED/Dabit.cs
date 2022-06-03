@@ -180,7 +180,7 @@ namespace IctSkCommon.LED
 
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
             //client.Connect();
-            client.Send(buf);
+            client.Send(buf, 9, true);
             client.CheckResponse();
             
 
@@ -201,7 +201,7 @@ namespace IctSkCommon.LED
             buf[8] = ETX;
 
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
-            client.Send(buf);
+            client.Send(buf, 9, true);
             client.CheckResponse();
 
             return client;
@@ -221,7 +221,7 @@ namespace IctSkCommon.LED
             buf[8] = ETX;
 
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
-            client.Send(buf);
+            client.Send(buf,9, true);
             client.CheckResponse();
 
             return client;

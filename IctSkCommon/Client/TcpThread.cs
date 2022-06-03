@@ -119,7 +119,7 @@ namespace IctSkCommon.Client
                 {
                     Tuple<byte[], RecvFunc> dataset = tcpthread.GetData();
                     synTcp tcp = new synTcp(tcpthread.ip, tcpthread.port);
-                    byte[] recvdata = tcp.send(dataset.Item1);
+                    byte[] recvdata = tcp.send(dataset.Item1, 1);
 
                     if (recvdata != null)
                         dataset.Item2(recvdata);
