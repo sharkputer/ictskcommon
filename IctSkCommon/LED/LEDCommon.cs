@@ -633,6 +633,8 @@ namespace IctSkCommon.LED
                     ModEventSign = 4005,
                     CheckAccount = 10000,
                     AddReserveSign = 4006,
+                    SendNonPCLEDSign = 4007,
+                    SendNonPCLEDSignClear = 4008,
                 }
 
                 public static class JsonKey
@@ -656,6 +658,16 @@ namespace IctSkCommon.LED
                     public static readonly string EventSignAllJson = "eventsign_alljson";
                     public static readonly string EventSignEventJson = "eventsign_eventjson";
                     public static readonly string EventSignBackgroundImageBase64 = "eventsign_backgroundimagebase64";
+
+                    public static readonly string SendNonPCLEDSign_SmartPlatForm = "sendnonpcledsign_smartplatform";
+                    public static readonly string SendNonPCLEDSign_IlligalParking = "sendnonpcledsign_illigalparking";
+                    public static readonly string SendNonPCLEDSign_DeviceID = "device_id";
+                    public static readonly string SendNonPCLEDSign_SignRoom = "room";
+                    public static readonly string SendNonPCLEDSign_SignText = "text";
+                    public static readonly string SendNonPCLEDSign_SignTextColor = "textcolor";
+                    public static readonly string SendNonPCLEDSign_SignStayTime = "staytime";
+                    public static readonly string SendNonPCLEDSign_SignEffect = "effect";
+                    public static readonly string SendNonPCLEDSign_SignEffectSpeed = "effectspeed";
                 }
 
                 public static Code GetCode(string code)
@@ -737,6 +749,10 @@ namespace IctSkCommon.LED
                     public static readonly string EventType_StopLine = "eventtype_stopline";
                     public static readonly string EventType_DFS = "eventtype_dfs";
                     public static readonly string EventType_IlligalParking = "eventtype_illigalparking";
+                    public static readonly string EventType_DetectJayWalk = "eventtype_detectjaywalk";
+                    public static readonly string EventType_DetectCar = "eventtype_detectcar";
+                    public static readonly string EventType_DetectPerson = "eventtype_detectperson";
+                    public static readonly string EventType_DetectMotorBike = "eventtype_detectmotorbike";
                     public static readonly string EventArray = "event_array";
                     public static readonly string EventTypeName = "event_typename";
                     public static readonly string EventPosition = "event_position";
@@ -763,7 +779,31 @@ namespace IctSkCommon.LED
 
                     #region [ 불법주정차 ]
 
-                    public static readonly string IlligalParking_HoldingTImeSec = "illigalparking_holdingtimesec";
+                    public static readonly string IlligalParking_HoldingTimeSec = "illigalparking_holdingtimesec";
+
+                    #endregion
+
+                    #region [ 무단횡단 ]
+
+                    public static readonly string DetectJayWalk_HoldingTimeSec = "detectjaywalk_holdingtimesec";
+
+                    #endregion
+
+                    #region [ 운전자 ]
+
+                    public static readonly string DetectCar_HoldingTimeSec = "detectcar_holdingtimesec";
+
+                    #endregion
+
+                    #region [ 보행자 ]
+
+                    public static readonly string DetectPerson_HoldingTimeSec = "detectperson_holdingtimesec";
+
+                    #endregion
+
+                    #region [ 이륜차 ]
+
+                    public static readonly string DetectMotorBike_HoldingTimeSec = "detectmotorbike_holdingtimesec";
 
                     #endregion
 
