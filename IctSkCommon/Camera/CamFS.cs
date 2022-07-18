@@ -45,7 +45,7 @@ namespace IctSkCommon.Camera
             }
             return "";
         }
-        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
+        public override string GetPTZPosition()
         {
             //결과 파싱 부분 확인 필요
             string Ret = String.Empty;
@@ -88,7 +88,7 @@ namespace IctSkCommon.Camera
 
             return Ret;
         }
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             //전체 다 수정 필요
             string strRet = $@"http://{IP}";
