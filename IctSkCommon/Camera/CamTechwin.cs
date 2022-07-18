@@ -27,7 +27,7 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override string GetPTZPosition(bool check, string key)
+        public override string GetPTZPosition()
         {
             string Ret = String.Empty;
             try
@@ -75,7 +75,7 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             string strRet = $@"http://{IP}";
 

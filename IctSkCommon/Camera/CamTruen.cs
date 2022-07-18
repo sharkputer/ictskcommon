@@ -47,13 +47,13 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
+        public override string GetPTZPosition()
         {
             string Ret = String.Empty;
             try
             {
                 string strUri = $@"http://{IP}";
-                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0&PTZ_KEY={0}", nPTZKey);
+                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
                 request.Credentials = new NetworkCredential(UserID, UserPwd);
@@ -89,7 +89,7 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             string strRet = $@"http://{IP}";
             string strPanTiltCmd = "";
@@ -244,7 +244,7 @@ namespace IctSkCommon.Camera
                     break;
             }
 
-            if (bSecurity)
+            /*if (bSecurity)
             {               
                 int nIndex = strRet.IndexOf("&PTZ_CENTERING");
 
@@ -280,7 +280,7 @@ namespace IctSkCommon.Camera
                         strRet += strPTZKey;
                     }
                 }               
-            }
+            }*/
 
             return strRet;
         }
