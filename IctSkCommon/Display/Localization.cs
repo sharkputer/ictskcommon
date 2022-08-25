@@ -92,7 +92,20 @@ namespace IctSkCommon.Display
                     case "RibbonWindowRestoreDown":
                         return "이전 크기로 복원";
 
-                        #endregion
+                    #endregion
+
+                    #region [ RadPropertyGrid ]
+
+                    case "Key":
+                        return "값";
+
+                    case "Categorize":
+                        return "카테고리 순서";
+
+                    case "Alphabetical":
+                        return "가나다 순서";
+
+                    #endregion
                 }
                 return base.GetStringOverride(key);
             }
