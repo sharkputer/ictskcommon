@@ -707,6 +707,14 @@ namespace IctSkCommon.LED
                     ModEventStopLine = 1008,
                     ModEventDFS = 1009,
                     ModEventIlligalParking = 1010,
+                    ModDetectCarEventSign = 1011,
+                    ModEventDetectCar = 1012,
+                    ModDetectJayWalkEventSign = 1013,
+                    ModEventDetectJayWalk = 1014,
+                    ModDetectMotorBikeEventSign = 1015,
+                    ModEventDetectMotorBike = 1016,
+                    ModDetectPersonEventSign = 1017,
+                    ModEventDetectPerson = 1018,
                 }
 
                 public static class JsonKey
@@ -749,10 +757,10 @@ namespace IctSkCommon.LED
                     public static readonly string EventType_StopLine = "eventtype_stopline";
                     public static readonly string EventType_DFS = "eventtype_dfs";
                     public static readonly string EventType_IlligalParking = "eventtype_illigalparking";
-                    public static readonly string EventType_DetectJayWalk = "eventtype_detectjaywalk";
                     public static readonly string EventType_DetectCar = "eventtype_detectcar";
-                    public static readonly string EventType_DetectPerson = "eventtype_detectperson";
+                    public static readonly string EventType_DetectJayWalk = "eventtype_detectjaywalk";
                     public static readonly string EventType_DetectMotorBike = "eventtype_detectmotorbike";
+                    public static readonly string EventType_DetectPerson = "eventtype_detectperson";
                     public static readonly string EventArray = "event_array";
                     public static readonly string EventTypeName = "event_typename";
                     public static readonly string EventPosition = "event_position";
