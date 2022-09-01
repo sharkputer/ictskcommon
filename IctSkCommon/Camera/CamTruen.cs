@@ -34,12 +34,12 @@ namespace IctSkCommon.Camera
         {
         }
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
-        {   
-            if(sType == VideoStreamType.MainStream)
+        {
+            if (sType == VideoStreamType.MainStream)
             {
                 return $"rtsp://{IP}:{StreamPort}/video1";
             }
-            else if(sType == VideoStreamType.SubStream)
+            else if (sType == VideoStreamType.SubStream)
             {
                 return $"rtsp://{IP}:{StreamPort}/video1s";
             }
@@ -47,13 +47,13 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
         {
             string Ret = String.Empty;
             try
             {
                 string strUri = $@"http://{IP}";
-                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
+                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0&PTZ_KEY={0}", nPTZKey);
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
                 request.Credentials = new NetworkCredential(UserID, UserPwd);
@@ -69,7 +69,7 @@ namespace IctSkCommon.Camera
                         string[] spliter = Result.ToString().Split('=');
                         spliter = spliter[1].Split(',');
 
-                        int pan  = Int32.Parse(spliter[0]);  
+                        int pan = Int32.Parse(spliter[0]);
                         int tilt = Int32.Parse(spliter[1]);
                         int zoom = Int32.Parse(spliter[2]);
 
@@ -89,15 +89,15 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             string strRet = $@"http://{IP}";
             string strPanTiltCmd = "";
             string strDir = String.Empty;
             string strZoomCmd = String.Empty;
-            
+
             int panSpeed = 0, tiltSpeed = 0, zoomSpeed = 0, focusSpeed = 0;
-           
+
 
             switch (cmd)
             {
@@ -190,7 +190,7 @@ namespace IctSkCommon.Camera
                         strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_PRESETCLR={0}", nV1);
                     }
                     break;
-                case PTZCommand.PTZ_FocusFar:                    
+                case PTZCommand.PTZ_FocusFar:
                 case PTZCommand.PTZ_FocusNear:
                     {
                         if (nV1 != 0)
@@ -236,7 +236,7 @@ namespace IctSkCommon.Camera
                         strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_ABSOLUTEPOSITION={0},{1},{2},-1", nV1, nV2, nV3);
                     }
                     break;
-                case PTZCommand.PTZ_Stop:                    
+                case PTZCommand.PTZ_Stop:
                 default:
                     {
                         strRet += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_TIMEOUT=3000&PTZ_MOVE=stop");
@@ -244,8 +244,8 @@ namespace IctSkCommon.Camera
                     break;
             }
 
-            /*if (bSecurity)
-            {               
+            if (bSecurity)
+            {
                 int nIndex = strRet.IndexOf("&PTZ_CENTERING");
 
                 if (nIndex > 0)
@@ -279,8 +279,8 @@ namespace IctSkCommon.Camera
                         string strPTZKey = String.Format("&PTZ_KEY={0}", nPTZKey);
                         strRet += strPTZKey;
                     }
-                }               
-            }*/
+                }
+            }
 
             return strRet;
         }

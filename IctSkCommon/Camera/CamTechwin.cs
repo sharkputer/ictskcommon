@@ -27,7 +27,7 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool check, string key)
         {
             string Ret = String.Empty;
             try
@@ -52,7 +52,7 @@ namespace IctSkCommon.Camera
                         string[] strpan = newline[0].Split('=');
                         string[] strtilt = newline[1].Split('=');
                         string[] strzoom = newline[2].Split('=');
-                        
+
                         double a = double.Parse(strpan[1]) * 10000;
                         double b = double.Parse(strtilt[1]) * 10000;
                         double c = double.Parse(strzoom[1]) * 10000;
@@ -75,7 +75,7 @@ namespace IctSkCommon.Camera
             return Ret;
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             string strRet = $@"http://{IP}";
 
@@ -160,7 +160,7 @@ namespace IctSkCommon.Camera
 
                         strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
                     }
-                    break;                
+                    break;
                 case PTZCommand.PTZ_Stop:
                 default:
                     {
@@ -174,7 +174,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; 
+            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view";
         }
         public override void GetSnapshot(string filepath)
         {

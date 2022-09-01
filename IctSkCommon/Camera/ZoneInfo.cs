@@ -29,7 +29,7 @@ namespace IctSkCommon.Camera
         [JsonProperty("screen_height")]
         public int ScreenHeight { set; get; }
         #endregion [ Field ]
-        
+
         [JsonIgnore]
         public List<EventRuleInfo> RuleInfos = new List<EventRuleInfo>();
 

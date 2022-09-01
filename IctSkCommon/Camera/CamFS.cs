@@ -45,7 +45,7 @@ namespace IctSkCommon.Camera
             }
             return "";
         }
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
         {
             //결과 파싱 부분 확인 필요
             string Ret = String.Empty;
@@ -72,7 +72,7 @@ namespace IctSkCommon.Camera
                         double c = double.Parse(spliter[2]) * 10000;
 
                         int pan = (int)a, tilt = (int)b, zoom = (int)c;
-                        
+
                         Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
                     }
                 }
@@ -88,7 +88,7 @@ namespace IctSkCommon.Camera
 
             return Ret;
         }
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             //전체 다 수정 필요
             string strRet = $@"http://{IP}";
@@ -115,7 +115,7 @@ namespace IctSkCommon.Camera
                             //both
                             panSpeed = nV1;
                             tiltSpeed = nV2;
-                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}",-panSpeed, -tiltSpeed);
+                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}", -panSpeed, -tiltSpeed);
                         }
                         else if (nV1 != 0)
                         {
@@ -186,7 +186,7 @@ namespace IctSkCommon.Camera
                         // 드래그줌
                         int rl = GetCenter(nV1, nV3);
                         int rt = GetCenter(nV2, nV4);
-                        int rr = GetCenter(nV1, nV5) - rl;  
+                        int rr = GetCenter(nV1, nV5) - rl;
                         int rb = GetCenter(nV2, nV6) - rt;
 
                         strRet += String.Format("/api/ptz.cgi?PTZNumber=1&ZoomBox={0},{1},{2},{3}", rl, rt, rr, rb);

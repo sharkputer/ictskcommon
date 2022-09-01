@@ -68,6 +68,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
+    <Compile Include="Camera\CamB1.cs" />
+    <Compile Include="Camera\CamWonWoo.cs" />
     <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Client\MultipartFormBuilder.cs" />
     <Compile Include="Client\synTcp.cs" />
