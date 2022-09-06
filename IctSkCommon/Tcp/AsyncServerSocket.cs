@@ -1,10 +1,12 @@
-﻿using System;
+﻿using IctSkCommon.Utils.ThreadSafe;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace IctSkCommon.Tcp
 {
@@ -29,13 +31,11 @@ namespace IctSkCommon.Tcp
         /// </summary>
         public event DelServerReceiveData OnReceiveData = null;
 
-        protected static Object lockObj = new object();
-
         //서버 리스너
         protected TcpListener tcpListener;
 
         //클라이언트 리스트
-        protected List<AsyncClientSocket> clientList = new List<AsyncClientSocket>();
+        protected ConcurrentList<AsyncClientSocket> clientList = new ConcurrentList<AsyncClientSocket>();
 
         //강제 종료 플래그
         protected bool shutdown = false;
@@ -61,7 +61,7 @@ namespace IctSkCommon.Tcp
         /// <summary>
         /// 접속된 클라이언트 리스트
         /// </summary>
-        public List<AsyncClientSocket> ClientList
+        public ConcurrentList<AsyncClientSocket> ClientList
         {
             get
             {
@@ -128,11 +128,16 @@ namespace IctSkCommon.Tcp
             {
                 try
                 {
-                    ClientList.ForEach((socket) =>
+                    //ClientList.ForEach((socket) =>
+                    //{
+                    //    socket.Disconnect();
+                    //    socket = null;
+                    //});
+                    for (int i = 0; i < ClientList.Count; i++)
                     {
-                        socket.Disconnect();
-                        socket = null;
-                    });
+                        ClientList[i].Disconnect();
+                        ClientList[i] = null;
+                    }
                 }
                 catch(Exception ex)
                 {
@@ -163,18 +168,15 @@ namespace IctSkCommon.Tcp
         {
             if (client == null) return;
 
-            lock (lockObj)
-            {
-                //리스트에서 제거
-                ClientList.Remove(client);
-            }
+            //리스트에서 제거
+            ClientList.Remove(client);
 
             //종료 이벤트 발생
             if (OnClientDisconnect != null)
                 OnClientDisconnect.Invoke(client.Ip);
 
             client.Disconnect();
-
+            client = null;
         }
 
 
@@ -195,29 +197,42 @@ namespace IctSkCommon.Tcp
         /// <param name="arg"></param>
         protected void NewClientSocketArrived(IAsyncResult arg)
         {
-            
-            //매개변수를 형변환 해서 처리 하지 않고 멤버변수인 tcpListener를 사용해서 
-            //처리 하면 쓰레드간의 동기화 문제로 널값 오류 발생함.
-            if (tcpListener == null)
-                return;
+            ProcNewClientSocket(arg);
 
-            if (shutdown)
-                return;
-            //TcpListener listener = arg.AsyncState as TcpListener;
-            //if (listener == null)
-            //    return;
+            try
+            {
+                //매개변수를 형변환 해서 처리 하지 않고 멤버변수인 tcpListener를 사용해서 
+                //처리 하면 쓰레드간의 동기화 문제로 널값 오류 발생함.
+                if (tcpListener == null)
+                    return;
+
+                if (shutdown)
+                    return;
+                //TcpListener listener = arg.AsyncState as TcpListener;
+                //if (listener == null)
+                //    return;
+
+                // 다시 클라이언트 연결 대기
+                tcpListener.BeginAcceptSocket(new AsyncCallback(NewClientSocketArrived), null);
+            }
+            catch (Exception Ex)
+            {
+                throw Ex;
+            }
+        }
+
+        protected async Task ProcNewClientSocket(IAsyncResult arg)
+        {
+            
             try
             {
 
                 //새로 소켓 생성
                 Socket newSocket = tcpListener.EndAcceptSocket(arg);
                 AsyncClientSocket newClient = new AsyncClientSocket(this, newSocket);
-            
-                lock (lockObj)
-                {
-                    //리스트에 추가
-                    ClientList.Add(newClient);
-                }
+
+                //리스트에 추가
+                ClientList.Add(newClient);
 
                 //접속 이벤트 발생
                 if (newClient != null && OnNewClientConnect != null)
@@ -227,17 +242,7 @@ namespace IctSkCommon.Tcp
             catch (Exception Ex)
             {
                 System.Diagnostics.Debug.WriteLine("Exception = " + Ex.Message);
-                
-            }
 
-            try
-            {
-                // 다시 클라이언트 연결 대기
-                tcpListener.BeginAcceptSocket(new AsyncCallback(NewClientSocketArrived), null);
-            }
-            catch (Exception Ex)
-            {
-                throw Ex;
             }
         }
 

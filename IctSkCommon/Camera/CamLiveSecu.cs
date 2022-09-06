@@ -537,7 +537,7 @@ namespace IctSkCommon.Camera
         private Thread WorkerThread = null;
         AutoResetEvent _threadEvent = new AutoResetEvent(false);
         List<LPRData> _LPRInfoList = new List<LPRData>();
-        private AsyncLPRSock ClientSock = null;        
+        private AsyncLPRSock ClientSock = null;
         DispatcherTimer _connectCheckTimer = null;
 
         public delegate void FuncRecvLPRData(DetectCarInfo detectCar);
@@ -549,14 +549,14 @@ namespace IctSkCommon.Camera
 
         enum LiveSecuPtz
         {
-            LIVESECU_UP			= 0,
-            LIVESECU_DOWN		= 1,
-            LIVESECU_LEFT		= 2,
-            LIVESECU_RIGHT		= 3,
-            LIVESECU_LEFTUP		= 4,
-            LIVESECU_RIGHTDOWN	= 5,
-            LIVESECU_LEFTDOWN	= 6,
-            LIVESECU_RIGHTUP	= 7,
+            LIVESECU_UP = 0,
+            LIVESECU_DOWN = 1,
+            LIVESECU_LEFT = 2,
+            LIVESECU_RIGHT = 3,
+            LIVESECU_LEFTUP = 4,
+            LIVESECU_RIGHTDOWN = 5,
+            LIVESECU_LEFTDOWN = 6,
+            LIVESECU_RIGHTUP = 7,
         };
 
         public CamLiveSecu() : base()
@@ -574,7 +574,7 @@ namespace IctSkCommon.Camera
             DisconnectLPR();
         }
 
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
         {
             string strRet = $@"http://{IP}";
 
@@ -947,7 +947,7 @@ namespace IctSkCommon.Camera
                     carInfo.LPRImagePath = strDestLPRFileName;
                     carInfo.LPRCarNum = receiveData.LPRCarNum;
 
-                    if(OnRecvLPR != null)
+                    if (OnRecvLPR != null)
                     {
                         OnRecvLPR(carInfo);
                     }

@@ -8,14 +8,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
-using log4net;
+using OpenCvSharp;
+using OpenCvSharp.Extensions;
 
 namespace IctSkCommon.Utils
 {
     public class ImageUtils
     {
-        private static readonly ILog log = LogManager.GetLogger(typeof(ImageUtils));
-
+        
         public static void SaveJpeg(string path, Bitmap img, long quality)
         {
             // Encoder parameter for image quality
@@ -83,7 +83,7 @@ namespace IctSkCommon.Utils
                     double dW = (double)crop.Width * dv;
                     double dH = (double)crop.Height * dv;
 
-                    Image resize = resizeImage(crop, new Size(Convert.ToInt32(dW), Convert.ToInt32(dH)));
+                    Image resize = resizeImage(crop, new System.Windows.Size(Convert.ToInt32(dW), Convert.ToInt32(dH)));
                     resize.Save(destPath, ImageFormat.Jpeg);
                 }   
             }
@@ -97,7 +97,7 @@ namespace IctSkCommon.Utils
         }
 
 
-        public static Image resizeImage(Image imgToResize, Size size)
+        public static Image resizeImage(Image imgToResize, System.Windows.Size size)
         {
             int sourceWidth = imgToResize.Width;
             int sourceHeight = imgToResize.Height;
@@ -135,14 +135,23 @@ namespace IctSkCommon.Utils
             {
                 mem.Position = 0;
                 image.BeginInit();
-                //image.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.UriSource = null;
                 image.StreamSource = mem;
+                image.CacheOption = BitmapCacheOption.OnLoad;
                 image.EndInit();
             }
             image.Freeze();
             return image;
+        }
+
+        static Mat Temp = null;
+        public static WriteableBitmap Byte2ControlsWriteableBitmap(byte[] imageData)
+        {
+            Temp = Mat.FromImageData(imageData);
+            WriteableBitmap wb = Temp.ToWriteableBitmap();
+            //data.Dispose();
+            //data = null;
+
+            return wb;
         }
     }
 }

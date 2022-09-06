@@ -34,7 +34,7 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override string GetPTZPosition()
+        public override string GetPTZPosition(bool check, string key)
         {
             string Ret = String.Empty;
             login();
@@ -127,7 +127,7 @@ namespace IctSkCommon.Camera
                 m_lUserID = -1;
             }
         }
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
         {
             try
             {
@@ -204,7 +204,8 @@ namespace IctSkCommon.Camera
                         break;
                     case PTZCommand.PTZ_AbsoluteMove:
                         {
-                            for (int i = 0 ; i < 5 ; i++) {
+                            for (int i = 0; i < 5; i++)
+                            {
                                 // 절대값 이동
                                 float fp = (float)nV1 / 10.0f;
                                 float ft = (float)nV2 / 10.0f;
@@ -215,7 +216,7 @@ namespace IctSkCommon.Camera
                                 m_struPtzCfg.wTiltPos = (ushort)(Convert.ToUInt16(str2, 16));
                                 string str3 = Convert.ToString(fz * 10);
                                 m_struPtzCfg.wZoomPos = (ushort)(Convert.ToUInt16(str3, 16));
-                                
+
                                 m_struPtzCfg.wAction = 1;
 
                                 Int32 nSize = Marshal.SizeOf(m_struPtzCfg);
@@ -243,7 +244,8 @@ namespace IctSkCommon.Camera
                 }
                 logout();
                 return strRet;
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 logout();
                 return String.Empty;
@@ -252,7 +254,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"hik"; 
+            return $"hik";
         }
         public override void GetSnapshot(string filepath)
         {
@@ -278,14 +280,15 @@ namespace IctSkCommon.Camera
                 {
                     str = "Successful to capture the JPEG file and the saved file is " + sJpegPicFileName;
                 }
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 logout();
                 return;
             }
             logout();
             return;
-            
+
         }
         public override String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
         {
@@ -303,7 +306,7 @@ namespace IctSkCommon.Camera
 
         private int GetCenter(int nWidth, int nX)
         {
-            return  nX  *  255 / nWidth;
+            return nX * 255 / nWidth;
         }
     }
 }

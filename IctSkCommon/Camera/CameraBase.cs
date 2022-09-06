@@ -18,6 +18,8 @@ namespace IctSkCommon.Camera
         LiveSecu,
         FS,
         Hikvision,
+        WonWoo,
+        B1,
         Unknown,
     };
 
@@ -27,7 +29,7 @@ namespace IctSkCommon.Camera
         SubStream = 1,
         ThirdStream = 2,
     };
-    
+
     public enum PTZCommand
     {
         PTZ_LeftUp,
@@ -70,6 +72,7 @@ namespace IctSkCommon.Camera
         public int ProxyIdx { get; set; }
         public int GroupIdx { get; set; }
         public string Desc { get; set; }
+        public string PTZ_KEY { get; set; }
 
         // ext property
         public bool IsPtz { set; get; }
@@ -100,7 +103,7 @@ namespace IctSkCommon.Camera
             this.StreamNum = 1;
         }
 
-        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "")
+        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "", string key = "")
             : this()
         {
             this.Idx = idx;
@@ -114,14 +117,15 @@ namespace IctSkCommon.Camera
             this.ProxyIdx = proxy_idx;
             this.GroupIdx = group_idx;
             this.Desc = desc;
+            this.PTZ_KEY = key;
         }
 
-        public async void SendPtzCommand(PTZCommand cmd, 
-            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
+        public async void SendPtzCommand(PTZCommand cmd,
+            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, string nPTZKey = "0")
         {
             try
             {
-                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6, bSecurity, nPTZKey);
                 if (strUri != "")
                 {
                     HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
@@ -144,13 +148,13 @@ namespace IctSkCommon.Camera
                 return;
             }
 
-            return;            
+            return;
         }
-        
+
         public string CameraPTZPosition()
-        {     
+        {
             return GetPTZPosition();
-        }       
+        }
 
         public string GetLeft(string strText, int nTextLenth)
         {
@@ -207,6 +211,18 @@ namespace IctSkCommon.Camera
         {
             return "";
         }
+
+        public virtual String MakePtzUri(PTZCommand cmd,
+            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        {
+            return "";
+        }
+        public virtual String MakePtzUri(PTZCommand cmd,
+            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
+        {
+            return "";
+        }
+
         public abstract void Start();
         public abstract void Stop();
 
@@ -214,12 +230,12 @@ namespace IctSkCommon.Camera
         public abstract void GetSnapshot(string filepath);
         public abstract String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream);
     }
-    
+
     public class CameraFactory
     {
         public static CameraMaker GetCameraMakerByString(String maker)
         {
-            foreach(CameraMaker c in Enum.GetValues(typeof(CameraMaker)))
+            foreach (CameraMaker c in Enum.GetValues(typeof(CameraMaker)))
             {
                 if (String.Compare(c.ToString(), maker, true) == 0)
                     return c;
@@ -244,7 +260,7 @@ namespace IctSkCommon.Camera
         {
             CameraBase cam = null;
 
-            switch(maker)
+            switch (maker)
             {
                 case CameraMaker.SeoKyung:
                     cam = new CamSeoKyung();
@@ -264,6 +280,12 @@ namespace IctSkCommon.Camera
                 case CameraMaker.Hikvision:
                     cam = new CamHikvision();
                     break;
+                case CameraMaker.WonWoo:
+                    cam = new CamWonWoo();
+                    break;
+                case CameraMaker.B1:
+                    cam = new CamB1();
+                    break;
             }
 
             return cam;
@@ -280,6 +302,6 @@ namespace IctSkCommon.Camera
             cam.ModelName = camInfo.ModelName;
 
             return cam;
-        }        
-    }    
+        }
+    }
 }
