@@ -74,7 +74,32 @@ namespace IctSkCommon.Camera
 
             return Ret;
         }
+        public override string DoReboot()
+        {
+            string Ret = String.Empty;
+            try
+            {
+                string strUri = $@"http://{IP}";
+                strUri += String.Format("/stw-cgi/system.cgi?msubmenu=power&action=control&Type=Restart&SunapiSeqId=27");
 
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                request.Credentials = new NetworkCredential(UserID, UserPwd);
+                request.Timeout = 1000;
+                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+
+                response.Close();
+                response.Dispose();
+                Ret = "Success";
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog("[DoReboot] Exception ==> " + ex.Message);
+                Ret = "fail";
+                return Ret;
+            }
+
+            return Ret;
+        }
         public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             string strRet = $@"http://{IP}";

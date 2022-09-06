@@ -197,6 +197,11 @@ namespace IctSkCommon.Camera
             return "";
         }
 
+        public virtual String DoReboot()
+        {
+            return "";
+        }
+
         public virtual String MakePtzUri(PTZCommand cmd,
             int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
