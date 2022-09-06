@@ -34,7 +34,7 @@ namespace IctSkCommon.Camera
 
         }
 
-        public override string GetPTZPosition(bool check, string key)
+        public override string GetPTZPosition()
         {
             string Ret = String.Empty;
             login();
