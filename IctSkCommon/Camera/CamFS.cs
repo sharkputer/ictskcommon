@@ -45,7 +45,7 @@ namespace IctSkCommon.Camera
             }
             return "";
         }
-        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
+        public override string GetPTZPosition()
         {
             //결과 파싱 부분 확인 필요
             string Ret = String.Empty;

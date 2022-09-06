@@ -47,13 +47,13 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-        public override string GetPTZPosition(bool bSecurity, string nPTZKey)
+        public override string GetPTZPosition()
         {
             string Ret = String.Empty;
             try
             {
                 string strUri = $@"http://{IP}";
-                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0&PTZ_KEY={0}", nPTZKey);
+                strUri += String.Format("/httpapi/SendPTZ?action=sendptz&PTZ_GETPOSITION=0");
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
                 request.Credentials = new NetworkCredential(UserID, UserPwd);
@@ -271,43 +271,7 @@ namespace IctSkCommon.Camera
                     break;
             }
 
-            if (bSecurity)
-            {
-                int nIndex = strRet.IndexOf("&PTZ_CENTERING");
-
-                if (nIndex > 0)
-                {
-                    // 센터링이냐?
-                    // PTZ_KEY이 마지막 명령 전에 와야됨
-                    // string strLeft  = strRet.Left(nIndex);
-                    // string strRight = strRet.Mid(nIndex);
-                    string strLeft = GetLeft(strRet, nIndex);
-                    string strRight = GetMid(strRet, nIndex, strRet.Length - nIndex);
-
-                    strRet = String.Format("{0}&PTZ_KEY={1}{2}", strLeft, nPTZKey, strRight);
-                }
-                else
-                {
-                    nIndex = strRet.IndexOf("&PTZ_DRAGZOOM");
-
-                    if (nIndex > 0)
-                    {
-                        // 드래그줌이냐?
-                        // PTZ_KEY이 마지막 명령 전에 와야됨
-                        // string strLeft = strRet.Left(nIndex);
-                        // string strRight = strRet.Mid(nIndex);
-                        string strLeft = GetLeft(strRet, nIndex);
-                        string strRight = GetMid(strRet, nIndex, strRet.Length - nIndex);
-
-                        strRet = String.Format("{0}&PTZ_KEY={1}{2}", strLeft, nPTZKey, strRight);
-                    }
-                    else
-                    {
-                        string strPTZKey = String.Format("&PTZ_KEY={0}", nPTZKey);
-                        strRet += strPTZKey;
-                    }
-                }
-            }
+            
 
             return strRet;
         }
