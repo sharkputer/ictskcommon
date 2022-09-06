@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
-using log4net;
 using OpenCvSharp;
 using OpenCvSharp.Extensions;
 
@@ -16,8 +15,7 @@ namespace IctSkCommon.Utils
 {
     public class ImageUtils
     {
-        private static readonly ILog log = LogManager.GetLogger(typeof(ImageUtils));
-
+        
         public static void SaveJpeg(string path, Bitmap img, long quality)
         {
             // Encoder parameter for image quality
