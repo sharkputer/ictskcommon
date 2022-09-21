@@ -127,7 +127,7 @@ namespace IctSkCommon.Camera
                 m_lUserID = -1;
             }
         }
-        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
+        public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             try
             {

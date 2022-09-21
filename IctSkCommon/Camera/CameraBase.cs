@@ -103,7 +103,7 @@ namespace IctSkCommon.Camera
             this.StreamNum = 1;
         }
 
-        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "", string key = "")
+        public CameraBase(int idx, string ip, int port, string user_id, string user_pwd, CameraMaker maker, string name, int group_idx, int proxy_idx = 0, string model = "", string desc = "")
             : this()
         {
             this.Idx = idx;
@@ -117,15 +117,14 @@ namespace IctSkCommon.Camera
             this.ProxyIdx = proxy_idx;
             this.GroupIdx = group_idx;
             this.Desc = desc;
-            this.PTZ_KEY = key;
         }
 
         public async void SendPtzCommand(PTZCommand cmd,
-            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0, bool bSecurity = false, string nPTZKey = "0")
+            int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
         {
             try
             {
-                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6, bSecurity, nPTZKey);
+                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
                 if (strUri != "")
                 {
                     HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
@@ -212,16 +211,6 @@ namespace IctSkCommon.Camera
             return "";
         }
 
-        public virtual String MakePtzUri(PTZCommand cmd,
-            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, string nPTZKey)
-        {
-            return "";
-        }
-        public virtual String MakePtzUri(PTZCommand cmd,
-            int nV1, int nV2, int nV3, int nV4, int nV5, int nV6, bool bSecurity, int nPTZKey)
-        {
-            return "";
-        }
 
         public abstract void Start();
         public abstract void Stop();
