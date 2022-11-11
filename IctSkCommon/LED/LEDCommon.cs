@@ -182,6 +182,11 @@ namespace IctSkCommon.LED
                             //client = Dreamtech.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
                             break;
                         }
+                    case LEDMaker.CFSystem:
+                        {
+                            client = CFSystem.ClearRoom(ip, port);
+                            break;
+                        }
                 }
 
 
@@ -213,6 +218,11 @@ namespace IctSkCommon.LED
                                 case LEDMaker.Dreamtech:
                                     {
                                         client = Dreamtech.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
+                                        break;
+                                    }
+                                case LEDMaker.CFSystem:
+                                    {
+                                        client = CFSystem.CommonSend(ip, port, room, text, colors, staytime, effect, effectspeed);
                                         break;
                                     }
                             }
