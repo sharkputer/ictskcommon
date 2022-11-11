@@ -6,8 +6,6 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using IctSkCommon.Utils;
-using log4net;
-
 namespace IctSkCommon.Camera
 {
     public enum CameraMaker
@@ -59,7 +57,6 @@ namespace IctSkCommon.Camera
     public abstract class CameraBase
     {
         // Log
-        protected readonly ILog log = LogManager.GetLogger(typeof(CameraBase));
 
         public int Idx { set; get; }
         public string IP { get; set; }
