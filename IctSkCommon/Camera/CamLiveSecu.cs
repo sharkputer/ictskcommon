@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using log4net;
 using Newtonsoft.Json.Linq;
 using System.IO;
 using IctSkCommon.Utils;
@@ -21,7 +20,6 @@ namespace IctSkCommon.Camera
 
         public class AsyncLPRSock
         {
-            private readonly ILog log = LogManager.GetLogger(typeof(AsyncLPRSock));
 
             public delegate void OnConnectEventHandler(AsyncLPRSock sender, bool connected);
             public event OnConnectEventHandler OnConnect;
