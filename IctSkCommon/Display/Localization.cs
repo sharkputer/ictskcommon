@@ -31,7 +31,6 @@ namespace IctSkCommon.Display
 
                     #endregion
 
-
                     #region [ RadGridView Filter]
                     case "GridViewClearFilter":
                         return "필터 지우기";
@@ -105,8 +104,11 @@ namespace IctSkCommon.Display
                     case "Alphabetical":
                         return "가나다 순서";
 
-                    #endregion
+                        #endregion
+
                 }
+
+                
                 return base.GetStringOverride(key);
             }
         }
