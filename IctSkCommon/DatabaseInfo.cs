@@ -18,6 +18,7 @@ namespace IctSkCommon
             MY_SQL, // 해당 데이터 베이스 사용 시 System.Runtime.CompilerServices.Unsafe 설치 필수 (Nuget)
             MARIA_DB, // 해당 데이터 베이스 사용 시 System.Runtime.CompilerServices.Unsafe 설치 필수
             POSTGRESQL,
+            TiberoDataAccess
         };
 
         public String DBIP { set; get; }
@@ -125,6 +126,11 @@ namespace IctSkCommon
                 case DB_Type.MARIA_DB:
                     {
                         ret = $"Server={DBIP};Port={DBPort};User ID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;";
+                    }
+                    break;
+                case DB_Type.TiberoDataAccess:
+                    {
+                        ret = $"User Id={DBUser}; Password={DBPwd};Data Source = (INSTANCE =(HOST={DBIP})(PORT={DBPort})(DB_NAME={DBName})";
                     }
                     break;
             }
