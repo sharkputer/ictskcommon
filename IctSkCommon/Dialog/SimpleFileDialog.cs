@@ -20,6 +20,7 @@ namespace IctSkCommon.Dialog
             public static readonly string PNG = "PNG(*.png)|*.png;";
             public static readonly string SharkImageSet = "Images Files(*.jpg; *.jpeg; *.bmp; *.png)|*.jpg;*.jpeg;*.bmp;*.png";
             public static readonly string SharkVideoSet = "Video Files(*.mp4; *.avi)|*.mp4;*.avi";
+            public static readonly string SharkSouncSet = "Sound Files(*.mp3)|*.mp3";
         }
 
         public enum FileFilterList
@@ -30,7 +31,8 @@ namespace IctSkCommon.Dialog
             GIF,
             PNG,
             SharkImageSet,
-            SharkVideoSet
+            SharkVideoSet,
+            SharkSoundSet,
         }
 
         public static string GetFilterString(List<FileFilterList> filterlist)
@@ -76,6 +78,11 @@ namespace IctSkCommon.Dialog
                     case FileFilterList.SharkVideoSet:
                         {
                             fi = FileFilter.SharkVideoSet;
+                            break;
+                        }
+                    case FileFilterList.SharkSoundSet:
+                        {
+                            fi = FileFilter.SharkSouncSet;
                             break;
                         }
                 }

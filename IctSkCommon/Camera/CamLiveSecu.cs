@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using log4net;
 using Newtonsoft.Json.Linq;
 using System.IO;
 using IctSkCommon.Utils;
@@ -21,7 +20,6 @@ namespace IctSkCommon.Camera
 
         public class AsyncLPRSock
         {
-            private readonly ILog log = LogManager.GetLogger(typeof(AsyncLPRSock));
 
             public delegate void OnConnectEventHandler(AsyncLPRSock sender, bool connected);
             public event OnConnectEventHandler OnConnect;
@@ -537,7 +535,7 @@ namespace IctSkCommon.Camera
         private Thread WorkerThread = null;
         AutoResetEvent _threadEvent = new AutoResetEvent(false);
         List<LPRData> _LPRInfoList = new List<LPRData>();
-        private AsyncLPRSock ClientSock = null;        
+        private AsyncLPRSock ClientSock = null;
         DispatcherTimer _connectCheckTimer = null;
 
         public delegate void FuncRecvLPRData(DetectCarInfo detectCar);
@@ -549,14 +547,14 @@ namespace IctSkCommon.Camera
 
         enum LiveSecuPtz
         {
-            LIVESECU_UP			= 0,
-            LIVESECU_DOWN		= 1,
-            LIVESECU_LEFT		= 2,
-            LIVESECU_RIGHT		= 3,
-            LIVESECU_LEFTUP		= 4,
-            LIVESECU_RIGHTDOWN	= 5,
-            LIVESECU_LEFTDOWN	= 6,
-            LIVESECU_RIGHTUP	= 7,
+            LIVESECU_UP = 0,
+            LIVESECU_DOWN = 1,
+            LIVESECU_LEFT = 2,
+            LIVESECU_RIGHT = 3,
+            LIVESECU_LEFTUP = 4,
+            LIVESECU_RIGHTDOWN = 5,
+            LIVESECU_LEFTDOWN = 6,
+            LIVESECU_RIGHTUP = 7,
         };
 
         public CamLiveSecu() : base()
@@ -947,7 +945,7 @@ namespace IctSkCommon.Camera
                     carInfo.LPRImagePath = strDestLPRFileName;
                     carInfo.LPRCarNum = receiveData.LPRCarNum;
 
-                    if(OnRecvLPR != null)
+                    if (OnRecvLPR != null)
                     {
                         OnRecvLPR(carInfo);
                     }

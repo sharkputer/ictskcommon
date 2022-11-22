@@ -6,8 +6,6 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using IctSkCommon.Utils;
-using log4net;
-
 namespace IctSkCommon.Camera
 {
     public enum CameraMaker
@@ -18,6 +16,8 @@ namespace IctSkCommon.Camera
         LiveSecu,
         FS,
         Hikvision,
+        WonWoo,
+        B1,
         Unknown,
     };
 
@@ -27,7 +27,7 @@ namespace IctSkCommon.Camera
         SubStream = 1,
         ThirdStream = 2,
     };
-    
+
     public enum PTZCommand
     {
         PTZ_LeftUp,
@@ -57,7 +57,6 @@ namespace IctSkCommon.Camera
     public abstract class CameraBase
     {
         // Log
-        protected readonly ILog log = LogManager.GetLogger(typeof(CameraBase));
 
         public int Idx { set; get; }
         public string IP { get; set; }
@@ -70,6 +69,7 @@ namespace IctSkCommon.Camera
         public int ProxyIdx { get; set; }
         public int GroupIdx { get; set; }
         public string Desc { get; set; }
+        public string PTZ_KEY { get; set; }
 
         // ext property
         public bool IsPtz { set; get; }
@@ -116,7 +116,7 @@ namespace IctSkCommon.Camera
             this.Desc = desc;
         }
 
-        public async void SendPtzCommand(PTZCommand cmd, 
+        public async void SendPtzCommand(PTZCommand cmd,
             int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
         {
             try
@@ -144,13 +144,13 @@ namespace IctSkCommon.Camera
                 return;
             }
 
-            return;            
+            return;
         }
-        
+
         public string CameraPTZPosition()
-        {     
+        {
             return GetPTZPosition();
-        }       
+        }
 
         public string GetLeft(string strText, int nTextLenth)
         {
@@ -197,11 +197,18 @@ namespace IctSkCommon.Camera
             return "";
         }
 
+        public virtual String DoReboot()
+        {
+            return "";
+        }
+
         public virtual String MakePtzUri(PTZCommand cmd,
             int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             return "";
         }
+
+
         public abstract void Start();
         public abstract void Stop();
 
@@ -209,12 +216,12 @@ namespace IctSkCommon.Camera
         public abstract void GetSnapshot(string filepath);
         public abstract String GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream);
     }
-    
+
     public class CameraFactory
     {
         public static CameraMaker GetCameraMakerByString(String maker)
         {
-            foreach(CameraMaker c in Enum.GetValues(typeof(CameraMaker)))
+            foreach (CameraMaker c in Enum.GetValues(typeof(CameraMaker)))
             {
                 if (String.Compare(c.ToString(), maker, true) == 0)
                     return c;
@@ -239,7 +246,7 @@ namespace IctSkCommon.Camera
         {
             CameraBase cam = null;
 
-            switch(maker)
+            switch (maker)
             {
                 case CameraMaker.SeoKyung:
                     cam = new CamSeoKyung();
@@ -259,6 +266,12 @@ namespace IctSkCommon.Camera
                 case CameraMaker.Hikvision:
                     cam = new CamHikvision();
                     break;
+                case CameraMaker.WonWoo:
+                    cam = new CamWonWoo();
+                    break;
+                case CameraMaker.B1:
+                    cam = new CamB1();
+                    break;
             }
 
             return cam;
@@ -275,6 +288,6 @@ namespace IctSkCommon.Camera
             cam.ModelName = camInfo.ModelName;
 
             return cam;
-        }        
-    }    
+        }
+    }
 }

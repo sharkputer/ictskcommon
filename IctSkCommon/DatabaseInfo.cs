@@ -100,7 +100,7 @@ namespace IctSkCommon
                 case DB_Type.TIBERO:
                     {
                         ret = $"Provider=tbprov.Tbprov; Location={DBIP},{DBPort};";
-                        ret += $" Data Source={DBName};User ID={DBUser};Password={DBPwd}";
+                        ret += $" Data Source={DBName};UserID={DBUser};Password={DBPwd}";
                     }
                     break;
                 case DB_Type.MS_SQL:
@@ -114,18 +114,18 @@ namespace IctSkCommon
                         ret = $"Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=";
                         ret += $"(PROTOCOL=TCP)(HOST={DBIP})(PORT={DBPort})))";
                         ret += $"(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME={DBName})));";
-                        ret += $"User ID={DBUser};Password={DBPwd};Connection Timeout=30;";
+                        ret += $"UserID={DBUser};Password={DBPwd};Connection Timeout=30;";
                     }
                     break;
                 case DB_Type.POSTGRESQL:
                     {
-                        ret = $"Server={DBIP};Port={DBPort};User Id={DBUser};Password={DBPwd};Database={DBName};";
+                        ret = $"Server={DBIP};Port={DBPort};UserId={DBUser};Password={DBPwd};Database={DBName};";
                     }
                     break;
                 case DB_Type.MY_SQL:
                 case DB_Type.MARIA_DB:
                     {
-                        ret = $"Server={DBIP};Port={DBPort};User ID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;";
+                        ret = $"Server={DBIP};Port={DBPort};UserID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;";
                     }
                     break;
                 case DB_Type.TiberoDataAccess:
