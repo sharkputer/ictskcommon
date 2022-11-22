@@ -52,7 +52,7 @@ namespace IctSkCommon.Camera
                         string[] strpan = newline[0].Split('=');
                         string[] strtilt = newline[1].Split('=');
                         string[] strzoom = newline[2].Split('=');
-                        
+
                         double a = double.Parse(strpan[1]) * 10000;
                         double b = double.Parse(strtilt[1]) * 10000;
                         double c = double.Parse(strzoom[1]) * 10000;
@@ -74,7 +74,32 @@ namespace IctSkCommon.Camera
 
             return Ret;
         }
+        public override string DoReboot()
+        {
+            string Ret = String.Empty;
+            try
+            {
+                string strUri = $@"http://{IP}";
+                strUri += String.Format("/stw-cgi/system.cgi?msubmenu=power&action=control&Type=Restart&SunapiSeqId=27");
 
+                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                request.Credentials = new NetworkCredential(UserID, UserPwd);
+                request.Timeout = 1000;
+                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+
+                response.Close();
+                response.Dispose();
+                Ret = "Success";
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog("[DoReboot] Exception ==> " + ex.Message);
+                Ret = "fail";
+                return Ret;
+            }
+
+            return Ret;
+        }
         public override string MakePtzUri(PTZCommand cmd, int nV1, int nV2, int nV3, int nV4, int nV5, int nV6)
         {
             string strRet = $@"http://{IP}";
@@ -160,7 +185,7 @@ namespace IctSkCommon.Camera
 
                         strRet += String.Format("/stw-cgi/ptzcontrol.cgi?msubmenu=absolute&action=control&Pan={0}&Tilt={1}&Zoom={2}", fp, ft, fz);
                     }
-                    break;                
+                    break;
                 case PTZCommand.PTZ_Stop:
                 default:
                     {
@@ -174,7 +199,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view"; 
+            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view";
         }
         public override void GetSnapshot(string filepath)
         {

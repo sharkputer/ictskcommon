@@ -72,7 +72,7 @@ namespace IctSkCommon.Camera
                         double c = double.Parse(spliter[2]) * 10000;
 
                         int pan = (int)a, tilt = (int)b, zoom = (int)c;
-                        
+
                         Ret = String.Format("{0},{1},{2}", pan, tilt, zoom);
                     }
                 }
@@ -115,7 +115,7 @@ namespace IctSkCommon.Camera
                             //both
                             panSpeed = nV1;
                             tiltSpeed = nV2;
-                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}",-panSpeed, -tiltSpeed);
+                            strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}", -panSpeed, -tiltSpeed);
                         }
                         else if (nV1 != 0)
                         {
@@ -186,7 +186,7 @@ namespace IctSkCommon.Camera
                         // 드래그줌
                         int rl = GetCenter(nV1, nV3);
                         int rt = GetCenter(nV2, nV4);
-                        int rr = GetCenter(nV1, nV5) - rl;  
+                        int rr = GetCenter(nV1, nV5) - rl;
                         int rb = GetCenter(nV2, nV6) - rt;
 
                         strRet += String.Format("/api/ptz.cgi?PTZNumber=1&ZoomBox={0},{1},{2},{3}", rl, rt, rr, rb);

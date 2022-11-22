@@ -24,6 +24,13 @@ namespace IctSkCommon
         }
     }
 
+
+    /// <summary>
+    /// (참조 사용 예시)
+    /// <Window xmlns:common="clr-namespace:IctSkCommon;assembly=IctSkCommon"   >
+    ///     <telerik:RadGridView common:GridViewSelectionUtilities.SelectedItems="{Binding SelectedInfos}"/>
+    /// </Window> 
+    /// </summary>
     public static class GridViewSelectionUtilities
     {
         private static bool isSyncingSelection;

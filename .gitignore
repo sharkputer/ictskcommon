@@ -268,3 +268,4 @@ RTSP/bin/Debug/Rtsp.pdb
 RTSP/obj/Debug/RTSP.csproj.FileListAbsolute.txt
 RTSP/obj/Debug/RTSP.csprojAssemblyReference.cache
 RTSP/obj/Debug/Rtsp.dll
+*.csproj

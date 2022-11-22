@@ -11,7 +11,7 @@ namespace IctSkCommon.Camera
     public enum RuleType
     {
         People_Count,
-        Intrusion_Detection,    
+        Intrusion_Detection,
         MotorBike_Detection,
     };
 
@@ -41,7 +41,7 @@ namespace IctSkCommon.Camera
 
         [JsonProperty("rule_points")]
         public List<Point> Points = new List<Point>();
-        
+
         #endregion [ Field ]
 
         public EventRuleInfo()
