@@ -125,7 +125,7 @@ namespace IctSkCommon
                 case DB_Type.MY_SQL:
                 case DB_Type.MARIA_DB:
                     {
-                        ret = $"Server={DBIP};Port={DBPort};UserID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;";
+                        ret = $"Server={DBIP};Port={DBPort};UserID={DBUser};Password={DBPwd};Database={DBName};persistsecurityinfo=True;SslMode=none;CharSet=utf8";
                     }
                     break;
                 case DB_Type.TiberoDataAccess:
@@ -134,7 +134,6 @@ namespace IctSkCommon
                     }
                     break;
             }
-
             return ret;
         }
 
