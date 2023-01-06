@@ -212,7 +212,7 @@ namespace IctSkCommon.Camera
             }
             else if (sType == VideoStreamType.SubStream)
             {
-                return $"rtsp://{IP}:{StreamPort}/profile3/media.smp";
+                return $"rtsp://{IP}:{StreamPort}/profile4/media.smp";
             }
 
             return "";

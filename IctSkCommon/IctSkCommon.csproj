@@ -120,6 +120,7 @@
     <Compile Include="Utils\IctSkUtils.cs" />
     <Compile Include="Utils\ImageUtils.cs" />
     <Compile Include="Utils\INIFileManager.cs" />
+    <Compile Include="Utils\log.cs" />
     <Compile Include="Utils\LogFile.cs" />
     <Compile Include="Utils\LogWriter.cs" />
     <Compile Include="Utils\Security.cs" />
