@@ -9,6 +9,87 @@ namespace IctSkCommon.Utils
 {
     public class LogFile
     {
+        #region [ Serialize & Deserialize Class ]
+
+        public class LogHistory
+        {
+            #region [ Public Prop ]
+
+            public const int LogDateLength = 27; // [yyyy-MM-dd  HH:mm:ss.ffff]
+            public List<LogInfo> Logs { get; set; } = new List<LogInfo>();
+
+            #endregion
+
+            #region [ Public Static Func ]
+
+            public static LogHistory GetHistoryFromFile(string filename)
+            {
+                string LogFIleStr = File.ReadAllText(filename);
+
+                string[] Logsp = LogFIleStr.Split(new string[] { " >>> " }, StringSplitOptions.None);
+
+                List<string> LogDates = new List<string>();
+                List<string> Logs = new List<string>();
+
+                for (int i = 0; i < Logsp.Length; i++)
+                {
+                    if (i == 0)
+                    {
+                        // 처음
+                        LogDates.Add(Logsp[i]);
+                    }
+                    else if (i == (Logsp.Length - 1))
+                    {
+                        // 마지막
+                        Logs.Add(Logsp[i]);
+                    }
+                    else
+                    {
+                        string LogDate = Logsp[i].Substring(Logsp[i].Length - LogDateLength);
+                        string Log = Logsp[i].Substring(0, Logsp[i].Length - LogDateLength);
+
+                        LogDates.Add(LogDate);
+                        Logs.Add(Log);
+                    }
+                }
+
+                LogHistory His = new LogHistory();
+
+                for (int i = 0; i < Logs.Count; i++)
+                {
+                    LogInfo LInfo = new LogInfo();
+
+                    LInfo.LogDate = DateTime.ParseExact(LogDates[i], "[yyyy-MM-dd  HH:mm:ss.ffff]", null);
+                    LInfo.Log = Logs[i];
+
+                    His.Logs.Add(LInfo);
+                }
+
+                return His;
+            }
+
+            public static void WriteFile(List<LogInfo> Logs, string path)
+            {
+                string logtext = "";
+
+                foreach (LogInfo log in Logs)
+                {
+                    logtext += $"[{log.LogDate.ToShortDateString()}  {log.LogDate.ToString("HH:mm:ss.ffff")}] >>> {log.Log}\n";
+                }
+
+                File.WriteAllText(path, logtext);
+            }
+
+            #endregion
+        }
+
+        public class LogInfo
+        {
+            public DateTime LogDate { get; set; }
+            public string Log { get; set; }
+        }
+
+        #endregion
 
         private static string strLogDir = System.IO.Directory.GetCurrentDirectory() + @"\Log\";
         private static string strLogFile = "Log";
@@ -31,6 +112,15 @@ namespace IctSkCommon.Utils
         public static void WriteLog(string strLog)
         {
             WriteLog(strLog, LogCode.Infomation, strLogFile);
+        }
+
+        public static void WriteLog(string msg, Exception ex, bool IsLogStackTrace = true)
+        {
+            string logstr = $"{msg}\n(ExMsg)\n{ex.Message}";
+
+            logstr += IsLogStackTrace ? $"\n(StackTrace)\n{ex.StackTrace}" : "";
+
+            WriteLog(logstr, LogCode.Infomation, strLogFile);
         }
 
         public static void WriteLog(string strLog, string strFileName)
