@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2016 by David Jeske, Barend Erasmus and donated to the public domain
 
-using log4net;
 using SimpleHttpServer.Models;
 using System;
 using System.Collections.Generic;
@@ -22,7 +21,7 @@ namespace SimpleHttpServer
 
         private List<Route> Routes = new List<Route>();
 
-        private static readonly ILog log = LogManager.GetLogger(typeof(HttpProcessor));
+        
 
         #endregion
 
@@ -67,7 +66,6 @@ namespace SimpleHttpServer
             }
             catch(Exception ex)
             {
-                log.Error(ex.Message);
                 return;
             }
         }
@@ -96,7 +94,6 @@ namespace SimpleHttpServer
             }
             catch (Exception ex)
             {
-                log.Error(ex.Message);
                 return;
             }
             
@@ -130,7 +127,6 @@ namespace SimpleHttpServer
             }
             catch(Exception ex)
             {
-                log.Error(ex.Message);
                 return "";
             }
             return data;
@@ -145,7 +141,6 @@ namespace SimpleHttpServer
             }
             catch(Exception ex)
             {
-                log.Error(ex.Message);
                 return;
             }            
         }
@@ -192,7 +187,6 @@ namespace SimpleHttpServer
             
                 return route.Callable(request);
             } catch(Exception ex) {
-                log.Error(ex);
                 return HttpBuilder.InternalServerError();
             }
 
