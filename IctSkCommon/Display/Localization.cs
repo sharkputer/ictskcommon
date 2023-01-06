@@ -104,11 +104,29 @@ namespace IctSkCommon.Display
                     case "Alphabetical":
                         return "가나다 순서";
 
-                        #endregion
+                    #endregion
 
+                    #region [ RadDateTimePicker ]
+
+                    case "EnterDate":
+                        {
+                            return "일정 입력";
+                        }
+
+                    case "Error":
+                        {
+                            return "오류 발생";
+                        }
+
+                    case "Today":
+                        {
+                            return "오늘";
+                        }
+
+                    #endregion
                 }
 
-                
+
                 return base.GetStringOverride(key);
             }
         }
