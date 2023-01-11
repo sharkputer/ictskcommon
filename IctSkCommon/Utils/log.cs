@@ -10,7 +10,7 @@ namespace IctSkCommon.Utils
 {
     public class log
     {
-        public void Error(string msg)
+        public void Error(string Detail, string msg = "")
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -21,13 +21,13 @@ namespace IctSkCommon.Utils
             {
                 using (StreamWriter sw = new StreamWriter(fs, Encoding.Default))
                 {
-                    string message = $"Error_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}";
+                    string message = $"Error_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}\n{Detail}";
                     sw.WriteLine(message);
                     sw.Flush();
                 }
             }
         }
-        public void Debug(string msg)
+        public void Debug(string Detail, string msg)
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -38,13 +38,13 @@ namespace IctSkCommon.Utils
             {
                 using (StreamWriter sw = new StreamWriter(fs, Encoding.Default))
                 {
-                    string message = $"Debug_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}";
+                    string message = $"Debug_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}\n{Detail}";
                     sw.WriteLine(message);
                     sw.Flush();
                 }
             }
         }
-        public void Info(string msg)
+        public void Info(string Detail, string msg)
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -55,13 +55,13 @@ namespace IctSkCommon.Utils
             {
                 using (StreamWriter sw = new StreamWriter(fs, Encoding.Default))
                 {
-                    string message = $"Info_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}";
+                    string message = $"Info_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}\n{Detail}";
                     sw.WriteLine(message);
                     sw.Flush();
                 }
             }
         }
-        public void Fatal(string msg)
+        public void Fatal(string Detail, string msg)
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -72,7 +72,7 @@ namespace IctSkCommon.Utils
             {
                 using (StreamWriter sw = new StreamWriter(fs, Encoding.Default))
                 {
-                    string message = $"Fatal_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}";
+                    string message = $"Fatal_{DateTime.Now.ToString("yyyyMMdd_HH:mm:ss")} : {msg}\n{Detail}";
                     sw.WriteLine(message);
                     sw.Flush();
                 }
