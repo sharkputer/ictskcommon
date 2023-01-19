@@ -27,7 +27,7 @@ namespace IctSkCommon.Utils
                 }
             }
         }
-        public void Debug(string Detail, string msg)
+        public void Debug(string Detail, string msg = "")
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -44,7 +44,7 @@ namespace IctSkCommon.Utils
                 }
             }
         }
-        public void Info(string Detail, string msg)
+        public void Info(string Detail, string msg = "")
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
@@ -61,7 +61,7 @@ namespace IctSkCommon.Utils
                 }
             }
         }
-        public void Fatal(string Detail, string msg)
+        public void Fatal(string Detail, string msg = "")
         {
             string strTempPath = AppDomain.CurrentDomain.BaseDirectory + @"Log";
             Directory.CreateDirectory(strTempPath);
