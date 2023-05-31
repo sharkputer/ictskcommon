@@ -172,11 +172,16 @@ namespace IctSkCommon.LED
             buf[15] = (byte)effectspeed;
             buf[16] = (byte)staytime;
 
-            Array.Copy(textbytes, 0, buf, 22, textbytes.Length);
-            Array.Copy(textpropbytes, 0, buf, 22 + textbytes.Length, textpropbytes.Length);
+            //Array.Copy(textbytes, 0, buf, 22, textbytes.Length);
+            //Array.Copy(textpropbytes, 0, buf, 22 + textbytes.Length, textpropbytes.Length);
+
+            Array.Copy(textpropbytes, 0, buf, 22, textpropbytes.Length);
+            Array.Copy(textbytes, 0, buf, 22 + textpropbytes.Length, textbytes.Length);
 
             buf[buf.Length - 2] = DLE;
             buf[buf.Length - 1] = ETX;
+
+            //string str = ByteHexToHexString(buf);
 
             LEDTcpDabit client = new LEDTcpDabit(ip, port);
             //client.Connect();
@@ -185,6 +190,14 @@ namespace IctSkCommon.LED
             
 
             return client;
+        }
+
+        public static string ByteHexToHexString(byte[] hex)
+        {
+            string result = string.Empty;
+            foreach (byte c in hex)
+                result += $"{c.ToString("x2").ToUpper()} ";
+            return result;
         }
 
         public static LEDTcpDabit SetRoomSize(string ip, int port, int size)
