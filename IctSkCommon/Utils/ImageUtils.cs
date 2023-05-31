@@ -129,6 +129,14 @@ namespace IctSkCommon.Utils
 
         public static BitmapImage Byte2ControlsImage(byte[] imageData)
         {
+            /// 이벤트 미리보기 표출 안되서 확인함
+            /// 데이터 잘 들어옴 
+
+            //LogFile.WriteLog($"imageData : {imageData.Length}", "testLog");
+   
+
+            ///
+
             if (imageData == null || imageData.Length == 0) return null;
             var image = new BitmapImage();
             using (var mem = new MemoryStream(imageData))
