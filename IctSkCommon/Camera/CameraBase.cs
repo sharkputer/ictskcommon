@@ -17,6 +17,7 @@ namespace IctSkCommon.Camera
         FS,
         Hikvision,
         WonWoo,
+        Novitec,
         B1,
         Unknown,
     };
@@ -40,9 +41,11 @@ namespace IctSkCommon.Camera
         PTZ_RightDown,
         PTZ_Stop,
 
+        PTZ_Zoom,
         PTZ_ZoomIn,
         PTZ_ZoomOut,
 
+        PTZ_Focus,
         PTZ_FocusNear,
         PTZ_FocusFar,
         PTZ_PresetGo,
@@ -52,6 +55,7 @@ namespace IctSkCommon.Camera
         PTZ_AreaZoom,
         PTZ_AbsoluteMove,
         PTZ_Position,
+        PTZ_Iris
     };
 
     public abstract class CameraBase
