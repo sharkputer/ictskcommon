@@ -33,6 +33,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="NovitecCameraAPICLR">
+      <HintPath>C:\Program Files\Novitec\Novitec Camera SDK\x86\bin\NovitecCameraAPICLR.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Configuration" />
@@ -72,6 +75,7 @@
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
     <Compile Include="Camera\CamB1.cs" />
+    <Compile Include="Camera\CamNovitec.cs" />
     <Compile Include="Camera\CamWonWoo.cs" />
     <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Client\MultipartFormBuilder.cs" />
@@ -81,6 +85,8 @@
     <Compile Include="Dialog\RadSimpleDialog.cs" />
     <Compile Include="Dialog\SimpleFileDialog.cs" />
     <Compile Include="Display\ColorEdit.cs" />
+    <Compile Include="Display\Converter\Boolean2IsEnabled.cs" />
+    <Compile Include="Display\Converter\Boolean2Visibility.cs" />
     <Compile Include="Display\Font.cs" />
     <Compile Include="Display\Localization.cs" />
     <Compile Include="Display\RadRichTextBoxCaret.cs" />
