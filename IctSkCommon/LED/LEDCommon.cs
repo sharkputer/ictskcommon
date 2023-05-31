@@ -308,6 +308,14 @@ namespace IctSkCommon.LED
             Speed5 = 2,
         }
 
+        public enum SignTypes
+        {
+            None,
+            Weather,
+            FineDust,
+            MicroFineDust,
+        }
+
         public class SignInfo : Notifier
         {
             #region [ Prop ]
@@ -316,6 +324,7 @@ namespace IctSkCommon.LED
             public SlideTime ViewSlideSpeed = SlideTime.Speed3;
             public VideoSpeedRatio VideoSpeed = VideoSpeedRatio.Ratio100;
             public ImageType Itype = ImageType.Stop;
+            public SignTypes SignType = SignTypes.None;
             public bool UseOnce { get; set; }
 
             FileInfo _SignFile = null;
@@ -485,7 +494,7 @@ namespace IctSkCommon.LED
                 Json["ViewSlideSpeed"] = ViewSlideSpeed.ToString();
                 Json["VideoSpeed"] = VideoSpeed.ToString();
                 Json["Itype"] = Itype.ToString();
-
+                Json["SignType"] = SignType.ToString();
 
                 return Json;
             }
@@ -496,6 +505,7 @@ namespace IctSkCommon.LED
                 ViewSlideSpeed = (SlideTime)Enum.Parse(typeof(SlideTime), info["ViewSlideSpeed"].ToString());
                 VideoSpeed = (VideoSpeedRatio)Enum.Parse(typeof(VideoSpeedRatio), info["VideoSpeed"].ToString());
                 Itype = (ImageType)Enum.Parse(typeof(ImageType), info["Itype"].ToString());
+                SignType = (SignTypes)Enum.Parse(typeof(SignTypes), info["SignType"].ToString());
             }
 
 
@@ -645,6 +655,8 @@ namespace IctSkCommon.LED
                     AddReserveSign = 4006,
                     SendNonPCLEDSign = 4007,
                     SendNonPCLEDSignClear = 4008,
+                    AddSchedule = 5000,
+                    DelSchedule = 5001,
                 }
 
                 public static class JsonKey
@@ -678,6 +690,9 @@ namespace IctSkCommon.LED
                     public static readonly string SendNonPCLEDSign_SignStayTime = "staytime";
                     public static readonly string SendNonPCLEDSign_SignEffect = "effect";
                     public static readonly string SendNonPCLEDSign_SignEffectSpeed = "effectspeed";
+
+                    public static readonly string ScheduleID = "schedule_id";
+                    public static readonly string ScheduleJson = "schedule_json";
                 }
 
                 public static Code GetCode(string code)
