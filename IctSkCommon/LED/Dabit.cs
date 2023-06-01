@@ -75,6 +75,7 @@ namespace IctSkCommon.LED
             Sec_7 = 0x0e,
             Sec_8 = 0x10,
             Sec_9 = 0x12,
+            Sec_Non = 0x00,
         }
 
         public enum EffectSpeed
@@ -166,7 +167,7 @@ namespace IctSkCommon.LED
             buf[6] = (byte)room;
             buf[8] = 0x63;
             buf[9] = 0x01;
-            buf[11] = (byte)FontSize.Size_16;
+            buf[11] = (byte)FontSize.Size_32;
             buf[12] = (byte)effect;
             buf[13] = (byte)effect;
             buf[15] = (byte)effectspeed;
