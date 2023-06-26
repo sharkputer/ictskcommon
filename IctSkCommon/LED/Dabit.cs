@@ -31,6 +31,7 @@ namespace IctSkCommon.LED
 
         public enum Room
         {
+            RealTime = 0,
             Room_1 = 1,
             Room_2 = 2,
             Room_3 = 3,
@@ -188,6 +189,57 @@ namespace IctSkCommon.LED
             client.Send(buf, 9, true);
             client.CheckResponse();
             
+
+            return client;
+        }
+
+        public static LEDTcpDabit SendMessageJC(string ip, int port, Room room, string text, List<PropertyColor> textcolor, List<PropertyColor> backgroundcolor, StayTime staytime, Effect effect, EffectSpeed effectspeed)
+        {
+            int checklenght = text.Length + textcolor.Count + backgroundcolor.Count;
+            if (!(checklenght == (text.Length * 3)))
+            {
+                throw new Exception("Non Match Text and Property");
+            }
+
+            byte[] textbytes = Encoding.Default.GetBytes(text);
+            byte[] textpropbytes = MakePropertyArray(text, textcolor, backgroundcolor);
+            int len = 17 + (textbytes.Length * 2);
+
+            // 문자 최대 400byte로 고정
+            byte[] buf = new byte[7 + len];
+            Array.Clear(buf, 0, buf.Length);
+
+            buf[0] = DLE;
+            buf[1] = STX;
+            buf[3] = (byte)(len >> 8);
+            buf[4] = (byte)len;
+            buf[5] = (byte)Command.SendPage;
+            /// DATA 시작 -5 인덱스
+            buf[6] = (byte)room;
+            buf[8] = 0x01;
+            buf[9] = 0x01;
+            buf[11] = (byte)FontSize.Size_16;
+            buf[12] = (byte)effect;
+            buf[13] = (byte)effect;
+            buf[15] = (byte)effectspeed;
+            buf[16] = (byte)staytime;
+
+            //Array.Copy(textbytes, 0, buf, 22, textbytes.Length);
+            //Array.Copy(textpropbytes, 0, buf, 22 + textbytes.Length, textpropbytes.Length);
+
+            Array.Copy(textpropbytes, 0, buf, 22, textpropbytes.Length);
+            Array.Copy(textbytes, 0, buf, 22 + textpropbytes.Length, textbytes.Length);
+
+            buf[buf.Length - 2] = DLE;
+            buf[buf.Length - 1] = ETX;
+
+            //string str = ByteHexToHexString(buf);
+
+            LEDTcpDabit client = new LEDTcpDabit(ip, port);
+            //client.Connect();
+            client.Send(buf, 9, true);
+            client.CheckResponse();
+
 
             return client;
         }
