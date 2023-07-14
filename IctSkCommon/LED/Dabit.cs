@@ -194,7 +194,7 @@ namespace IctSkCommon.LED
             return client;
         }
 
-        public static LEDTcpDabit SendMessageJC(string ip, int port, Room room, string text, List<PropertyColor> textcolor, List<PropertyColor> backgroundcolor, StayTime staytime, Effect effect, EffectSpeed effectspeed)
+        public static LEDTcpDabit SendMessageJC(string ip, int port, Room room, string text, List<PropertyColor> textcolor, List<PropertyColor> backgroundcolor, StayTime staytime, Effect effect, EffectSpeed effectspeed, int TextNum)
         {
             int checklenght = text.Length + textcolor.Count + backgroundcolor.Count;
             if (!(checklenght == (text.Length * 3)))
@@ -224,6 +224,12 @@ namespace IctSkCommon.LED
             buf[13] = (byte)effect;
             buf[15] = (byte)effectspeed;
             buf[16] = (byte)staytime;
+            // X 시작점, Y 시작점
+            if (TextNum == 1)
+                buf[17] = 0x04;
+            else
+                buf[17] = 0x03;
+            buf[18] = 0x02;
 
             //Array.Copy(textbytes, 0, buf, 22, textbytes.Length);
             //Array.Copy(textpropbytes, 0, buf, 22 + textbytes.Length, textpropbytes.Length);
