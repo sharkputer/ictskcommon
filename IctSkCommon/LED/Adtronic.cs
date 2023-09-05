@@ -60,6 +60,12 @@ namespace IctSkCommon.LED
             Gungseo = 0b0001_0000,
         }
 
+        public enum TextBlink
+        {
+            Blink = 0b0100_0000,
+            NotBlink = 0b0000_0000,
+        }
+
         public enum EffectOpen
         {
             Stop = 16,
@@ -204,6 +210,131 @@ namespace IctSkCommon.LED
             return client;
         }
 
+        // 깜빡임 추가
+        public static LEDTcpAdtronic SendRoom(string ip, int port, Room room, string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink, EffectOpen effectopen, EffectClose effectclose, EffectSpeed effectspeed, StayTime staytime)
+        {
+            int checklenght = text.Length + textcolor.Count + backgroundcolor.Count + fontfamily.Count;
+            if (!(checklenght == (text.Length * 4)))
+            {
+                throw new Exception("Non Match Text and Property");
+            }
+
+            byte[] buf = new byte[1024];
+            Array.Clear(buf, 0, buf.Length);
+            int len = 551;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+            buf[3] = (byte)Command.SendRoom;
+            buf[4] = (byte)room;
+            buf[5] = 0;
+            buf[6] = (byte)effectopen;
+            buf[7] = (byte)staytime;
+            buf[8] = (byte)effectclose;
+            buf[9] = (byte)effectspeed;
+
+            byte[] textbytes = Encoding.Default.GetBytes(text);
+            byte[] textpropbytes = MakePropertyArray(text, textcolor, backgroundcolor, fontfamily, isblink);
+
+            Array.Copy(textbytes, 0, buf, 37, textbytes.Length);
+            Array.Copy(textpropbytes, 0, buf, 293, textbytes.Length);
+
+            int sum = 0;
+
+            for (int i = 0; i < (len - 2); i++)
+                sum += buf[i];
+
+            buf[549] = (byte)sum;
+            buf[550] = ETX;
+
+            LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
+            //client.Connect();
+            //client.Send(buf);
+            //client.Disconnect();
+
+            client.Send(buf, 8, true);
+            client.CheckResponse();
+
+            return client;
+        }
+
+        public static LEDTcpAdtronic SendEventOn(string ip, int port, string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink, EffectOpen effectopen, EffectClose effectclose, EffectSpeed effectspeed, StayTime staytime)
+        {
+            int checklenght = text.Length + textcolor.Count + backgroundcolor.Count + fontfamily.Count;
+            if (!(checklenght == (text.Length * 4)))
+            {
+                throw new Exception("Non Match Text and Property");
+            }
+
+            byte[] buf = new byte[1024];
+            Array.Clear(buf, 0, buf.Length);
+
+            int len = 550;
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+
+            buf[3] = (byte)Command.EventOn;
+
+            buf[5] = (byte)effectopen;
+            buf[6] = (byte)staytime;
+            buf[7] = (byte)effectclose;
+            buf[8] = (byte)effectspeed;
+
+            byte[] textbytes = Encoding.Default.GetBytes(text);
+            byte[] textpropbytes = MakePropertyArray(text, textcolor, backgroundcolor, fontfamily, isblink);
+
+            Array.Copy(textbytes, 0, buf, 36, textbytes.Length);
+            Array.Copy(textpropbytes, 0, buf, 292, textbytes.Length);
+
+            byte CalcSum = 0;
+            for (int i = 0; i < len - 2; i++) CalcSum += buf[i];
+
+            buf[548] = CalcSum;
+            buf[549] = ETX;
+
+            LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
+            //client.Connect();
+            //client.Send(buf);
+            //client.Disconnect();
+
+            client.Send(buf, 8, true);
+            client.CheckResponse();
+
+            return client;
+        }
+
+        public static LEDTcpAdtronic SendEventOff(string ip, int port)
+        {
+            byte[] buf = new byte[16];
+            Array.Clear(buf, 0, buf.Length);
+
+            int len = 6;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+
+            buf[3] = (byte)Command.EventOff;
+
+            byte CalcSum = 0;
+            for (int i = 0; i < len - 2; i++) CalcSum += buf[i];
+
+            buf[4] = CalcSum;
+            buf[5] = ETX;
+
+            LEDTcpAdtronic client = new LEDTcpAdtronic(ip, port);
+            //client.Connect();
+            //client.Send(buf);
+            //client.Disconnect();
+
+            client.Send(buf, 8, true);
+            client.CheckResponse();
+
+            return client;
+        }
+
         public static LEDTcpAdtronic ClearRoom(string ip, int port)
         {
             byte[] buf = new byte[16];
@@ -235,13 +366,13 @@ namespace IctSkCommon.LED
             return client;
         }
 
-        static byte[] MakePropertyArray(string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily)
+        static byte[] MakePropertyArray(string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink = null)
         {
             List<byte> retlist = new List<byte>();
 
             for (int i = 0; i < text.Length; i++)
             {
-                byte prop = MakeProperty(textcolor[i], backgroundcolor[i], fontfamily[i]);
+                byte prop = MakeProperty(textcolor[i], backgroundcolor[i], fontfamily[i], isblink?[0]);
 
                 if (char.GetUnicodeCategory(text[i]) == System.Globalization.UnicodeCategory.OtherLetter)
                 {
@@ -264,9 +395,76 @@ namespace IctSkCommon.LED
             return ret;
         }
 
-        static byte MakeProperty(TextColor textcolor, BackgroundColor backgroundcolor, FontFamily fontfamily)
+        static byte MakeProperty(TextColor textcolor, BackgroundColor backgroundcolor, FontFamily fontfamily, bool? blink)
         {
-            return (byte)((byte)textcolor | (byte)backgroundcolor | (byte)fontfamily);
+            return (byte)((byte)textcolor | (byte)backgroundcolor | (byte)fontfamily | (byte)(blink == null? TextBlink.NotBlink : blink.Value ? TextBlink.Blink : TextBlink.NotBlink));
+        }
+
+        public static string TextColor2String(TextColor textcolor)
+        {
+            string ret = "R";
+
+            switch (textcolor)
+            {
+                case TextColor.Red:
+                    {
+                        ret = "R";
+                        break;
+                    }
+                case TextColor.Yellow:
+                    {
+                        ret = "Y";
+                        break;
+                    }
+                case TextColor.Green:
+                    {
+                        ret = "G";
+                        break;
+                    }
+                case TextColor.Blue:
+                    {
+                        ret = "B";
+                        break;
+                    }
+            }
+
+            return ret;
+        }
+
+        public static TextColor String2TextColor(string textcolor)
+        {
+            TextColor ret = TextColor.Red;
+
+            switch (textcolor)
+            {
+                case "R":
+                    {
+                        ret = TextColor.Red;
+                        break;
+                    }
+                case "Y":
+                    {
+                        ret = TextColor.Yellow;
+                        break;
+                    }
+                case "G":
+                    {
+                        ret = TextColor.Green;
+                        break;
+                    }
+                case "B":
+                    {
+                        ret = TextColor.Blue;
+                        break;
+                    }
+                default:
+                    {
+                        ret = TextColor.Red;
+                        break;
+                    }
+            }
+
+            return ret;
         }
     }
 }
