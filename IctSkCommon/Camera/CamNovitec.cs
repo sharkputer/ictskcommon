@@ -2,6 +2,7 @@
 using novitec.CameraAPI.CLR.GenICam;
 using OpenCvSharp;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -60,8 +61,10 @@ namespace IctSkCommon.Camera
         CameraInterface CamIF = null;
         public List<System.Windows.Controls.Image> ShowImages = new List<System.Windows.Controls.Image>();
 
-        public delegate void ReceivedImageHandler(byte[] image);
-        public event ReceivedImageHandler ReceivedImage;
+        //public delegate void ReceivedImageHandler(byte[] image);
+        //public event ReceivedImageHandler ReceivedImage;
+
+        
 
         public void InitSDK()
         {
@@ -114,6 +117,7 @@ namespace IctSkCommon.Camera
             RecvThread = new Thread(DoRecv);
             RecvThread.IsBackground = true;
             RecvThread.Start();
+            //StartImageProc();
         }
 
         public void StopReceiveImage()
@@ -127,6 +131,7 @@ namespace IctSkCommon.Camera
 
             RecvThread = null;
             Cam.Stop();
+            //StopImageProc();
         }
 
         private void DoRecv()
@@ -137,8 +142,7 @@ namespace IctSkCommon.Camera
             {
                 if (!isRun)
                     break;
-
-
+                //DateTime dt = DateTime.Now;
                 novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
                 //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
                 Error err = Cam.GetImage(image); // Get image from frame buffer.
@@ -161,14 +165,19 @@ namespace IctSkCommon.Camera
              
                 image.Dispose();
 
-                imageData = GetDiffImage(imageData);
+                //imageData = GetDiffImage(imageData);
 
-                if (imageData == null)
-                    continue;
+                //if (imageData == null)
+                //    continue;
+
+                CheckAndPutImage(imageData);
+
+
+
 
                 if (ShowImages.Count > 0)
                 {
-                    BitmapImage data = LoadImage(imageData); ;
+                    BitmapImage data = LoadImage(imageData);
                     ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
                     {
                         foreach (var ShowImage in ShowImages)
@@ -188,7 +197,10 @@ namespace IctSkCommon.Camera
                 //    ReceivedImage(imageData);
                 //}
 
-                Thread.Sleep(40);
+                //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
+
+
+                Thread.Sleep(10);
             }
         }
 
@@ -210,101 +222,190 @@ namespace IctSkCommon.Camera
             return image;
         }
 
-        Mat data_a = null, data_b = null, data_c = null;
-        private byte[] GetDiffImage(byte[] data)
+        #region [ Image Process Func ]
+
+        DateTime LastPutImage_T = DateTime.Now;
+        TimeSpan PutImage_Interval = TimeSpan.FromMilliseconds(800);
+        public bool IsUseProcessImage = false;
+        public ConcurrentQueue<byte[]> ProcessImage_Q = new ConcurrentQueue<byte[]>();
+
+        //bool ContinueImageProc = false;
+        //private void StartImageProc()
+        //{
+        //    LastPutImage_T = DateTime.Now;
+        //    ContinueImageProc = true;
+        //    Task.Run(() => DoImageProc());
+        //}
+
+        //private void StopImageProc()
+        //{
+        //    ContinueImageProc = false;
+        //}
+
+        private void CheckAndPutImage(byte[] image)
         {
-            Mat input_data = Mat.FromImageData(data);
-            Cv2.Resize(input_data, input_data, new OpenCvSharp.Size(640, 480));
+            if (!IsUseProcessImage)
+                return;
 
-            if (data_a == null)
+            TimeSpan dt_sub = DateTime.Now - LastPutImage_T;
+
+            if (dt_sub >= PutImage_Interval)
             {
-                data_a = input_data;
-                return null;
+                ProcessImage_Q.Enqueue(image);
+                LastPutImage_T = DateTime.Now;
             }
-            else if (data_b == null)
-            {
-                data_b = input_data;
-                return null;
-            }
-
-            data_c = input_data;
-
-            Mat draw = new Mat();
-            data_c.CopyTo(draw);
-
-            Mat data_a_gray = new Mat();
-            Mat data_b_gray = new Mat();
-            Mat data_c_gray = new Mat();
-
-            Cv2.CvtColor(data_a, data_a_gray, ColorConversionCodes.RGB2GRAY);
-            Cv2.CvtColor(data_b, data_b_gray, ColorConversionCodes.RGB2GRAY);
-            Cv2.CvtColor(data_c, data_c_gray, ColorConversionCodes.RGB2GRAY);
-
-            Mat diff1 = new Mat();
-            Mat diff2 = new Mat();
-            Cv2.Absdiff(data_a_gray, data_b_gray, diff1);
-            Cv2.Absdiff(data_b_gray, data_c_gray, diff2);
-
-            int thresh = 25, max_diff = 5;
-            Mat diff1_t = new Mat();
-            Mat diff2_t = new Mat();
-            Cv2.Threshold(diff1, diff1_t, thresh, 255, ThresholdTypes.Binary);
-            Cv2.Threshold(diff2, diff2_t, thresh, 255, ThresholdTypes.Binary);
-
-            Mat diff = new Mat();
-            Cv2.BitwiseAnd(diff1_t, diff2_t, diff);
-
-            Mat k = Cv2.GetStructuringElement(MorphShapes.Cross, new OpenCvSharp.Size(3, 3));
-            Cv2.MorphologyEx(diff, diff, MorphTypes.Open, k);
-
-            int diff_cnt = Cv2.CountNonZero(diff);
-
-            if (diff_cnt > max_diff)
-            {
-                int min_x = diff.Cols, max_x = 0, min_y = diff.Rows, max_y = 0;
-
-
-                for (int i = 0; i < diff.Rows; i++)
-                {
-                    for (int j = 0; j < diff.Cols; j++)
-                    {
-                        var pt = diff.At<Vec3b>(i, j);
-                        if (!(pt.Item0 == 0) || !(pt.Item1 == 0) || !(pt.Item2 == 0))
-                        {
-                            if (min_x > j)
-                                min_x = j;
-                            if (max_x < j)
-                                max_x = j;
-                            if (min_y > i)
-                                min_y = i;
-                            if (max_y < i)
-                                max_y = i;
-                        }
-                    }
-                }
-
-                Cv2.Rectangle(draw, new OpenCvSharp.Point(min_x, min_y), new OpenCvSharp.Point(max_x, max_y), new Scalar(0, 255, 0), 2);
-            }
-
-
-            Cv2.CvtColor(diff, diff, ColorConversionCodes.GRAY2RGB);
-            Cv2.HConcat(new Mat[] { draw, diff }, draw);
-
-            data_b.CopyTo(data_a);
-            data_c.CopyTo(data_b);
-
-            input_data.Dispose();
-            //data_a_gray.Dispose();
-            //data_b_gray.Dispose();
-            data_c_gray.Dispose();
-            diff1.Dispose();
-            diff2.Dispose();
-            diff1_t.Dispose();
-            diff2_t.Dispose();
-            k.Dispose();
-
-            return draw.ToBytes();
         }
+
+        //private void DoImageProc()
+        //{
+        //    while (ContinueImageProc)
+        //    {
+        //        try
+        //        {
+        //            if (ProcessImage_Q.Count > 0)
+        //            {
+        //                byte[] imageData = null;
+        //                bool ret = ProcessImage_Q.TryDequeue(out imageData);
+
+        //                if(!ret)
+        //                {
+        //                    Task.Delay(TimeSpan.FromMilliseconds(300));
+
+        //                    continue;
+        //                }
+
+        //                if (ReceivedDiffEvent != null)
+        //                {
+        //                    RectangleF? rect = GetDiffRectRatio(imageData);
+
+        //                    if (rect != null)
+        //                    {
+        //                        ReceivedDiffEvent(imageData, rect.Value);
+        //                    }
+        //                }
+        //            }
+        //            else
+        //            {
+        //                Task.Delay(TimeSpan.FromMilliseconds(300));
+        //            }
+        //        }
+        //        catch(Exception ex)
+        //        {
+        //            continue;
+        //        }
+        //    }
+        //}
+
+        //Mat data_a = null, data_b = null, data_c = null;
+        //private RectangleF? GetDiffRectRatio(byte[] data)
+        //{
+        //    RectangleF? rectratio = null;
+        //    System.Drawing.SizeF ResizeSize = new System.Drawing.SizeF(640, 480);
+
+        //    Mat input_data = Mat.FromImageData(data);
+        //    Cv2.Resize(input_data, input_data, new OpenCvSharp.Size(ResizeSize.Width, ResizeSize.Height));
+
+        //    if (data_a == null)
+        //    {
+        //        data_a = input_data;
+        //        return null;
+        //    }
+        //    else if (data_b == null)
+        //    {
+        //        data_b = input_data;
+        //        return null;
+        //    }
+
+        //    data_c = input_data;
+
+        //    Mat draw = new Mat();
+        //    data_c.CopyTo(draw);
+
+        //    Mat data_a_gray = new Mat();
+        //    Mat data_b_gray = new Mat();
+        //    Mat data_c_gray = new Mat();
+
+        //    Cv2.CvtColor(data_a, data_a_gray, ColorConversionCodes.RGB2GRAY);
+        //    Cv2.CvtColor(data_b, data_b_gray, ColorConversionCodes.RGB2GRAY);
+        //    Cv2.CvtColor(data_c, data_c_gray, ColorConversionCodes.RGB2GRAY);
+
+        //    Mat diff1 = new Mat();
+        //    Mat diff2 = new Mat();
+        //    Cv2.Absdiff(data_a_gray, data_b_gray, diff1);
+        //    Cv2.Absdiff(data_b_gray, data_c_gray, diff2);
+
+        //    int thresh = 25, max_diff = 5;
+        //    Mat diff1_t = new Mat();
+        //    Mat diff2_t = new Mat();
+        //    Cv2.Threshold(diff1, diff1_t, thresh, 255, ThresholdTypes.Binary);
+        //    Cv2.Threshold(diff2, diff2_t, thresh, 255, ThresholdTypes.Binary);
+
+        //    Mat diff = new Mat();
+        //    Cv2.BitwiseAnd(diff1_t, diff2_t, diff);
+
+        //    Mat k = Cv2.GetStructuringElement(MorphShapes.Cross, new OpenCvSharp.Size(3, 3));
+        //    Cv2.MorphologyEx(diff, diff, MorphTypes.Open, k);
+
+        //    int diff_cnt = Cv2.CountNonZero(diff);
+
+
+
+        //    if (diff_cnt > max_diff)
+        //    {
+        //        float min_x = diff.Cols, max_x = 0, min_y = diff.Rows, max_y = 0;
+
+
+        //        for (int i = 0; i < diff.Rows; i++)
+        //        {
+        //            for (int j = 0; j < diff.Cols; j++)
+        //            {
+        //                var pt = diff.At<Vec3b>(i, j);
+        //                if (!(pt.Item0 == 0) || !(pt.Item1 == 0) || !(pt.Item2 == 0))
+        //                {
+        //                    if (min_x > j)
+        //                        min_x = j;
+        //                    if (max_x < j)
+        //                        max_x = j;
+        //                    if (min_y > i)
+        //                        min_y = i;
+        //                    if (max_y < i)
+        //                        max_y = i;
+        //                }
+        //            }
+        //        }
+
+        //        //Cv2.Rectangle(draw, new OpenCvSharp.Point(min_x, min_y), new OpenCvSharp.Point(max_x, max_y), new Scalar(0, 255, 0), 2);
+
+        //        float x_ratio = min_x / ResizeSize.Width;
+        //        float y_ratio = min_y / ResizeSize.Height;
+        //        float width_ratio = (max_x - min_x) / ResizeSize.Width;
+        //        float height_ratio = (max_y - min_y) / ResizeSize.Height;
+
+        //        rectratio = new RectangleF(x_ratio, y_ratio, width_ratio, height_ratio);
+        //    }
+
+
+        //    //Cv2.CvtColor(diff, diff, ColorConversionCodes.GRAY2RGB);
+        //    //Cv2.HConcat(new Mat[] { draw, diff }, draw);
+
+        //    data_b.CopyTo(data_a);
+        //    data_c.CopyTo(data_b);
+
+        //    input_data.Dispose();
+        //    data_c_gray.Dispose();
+        //    diff1.Dispose();
+        //    diff2.Dispose();
+        //    diff1_t.Dispose();
+        //    diff2_t.Dispose();
+        //    k.Dispose();
+
+        //    return rectratio;
+        //}
+
+
+        #endregion
+
+
 
         #endregion
 
