@@ -25,6 +25,19 @@ namespace IctSkCommon.Dialog
             })));
         }
 
+        public static void Alert(string header, string content, string buttoncontent, Style style = null)
+        {
+            Application.Current.Dispatcher.Invoke(new Action(() => RadWindow.Alert(new DialogParameters
+            {
+                Content = content,
+                Header = header,
+                DialogStartupLocation = WindowStartupLocation.CenterScreen,
+                Owner = null,
+                OkButtonContent = buttoncontent,
+                WindowStyle = style
+            })));
+        }
+
         public static bool ConfirmOKCancel(RadWindow OwnerWin, string header, string content, string okbuttoncontent, string cancelbuttoncontent, Style style = null)
         {
             bool result = false;
