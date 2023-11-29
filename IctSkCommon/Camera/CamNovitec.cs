@@ -1,401 +1,401 @@
-﻿using novitec.CameraAPI.CLR;
-using novitec.CameraAPI.CLR.GenICam;
-using OpenCvSharp;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Media.Imaging;
-using System.Windows.Threading;
+﻿//using novitec.CameraAPI.CLR;
+//using novitec.CameraAPI.CLR.GenICam;
+//using OpenCvSharp;
+//using System;
+//using System.Collections.Generic;
+//using System.Drawing;
+//using System.Drawing.Imaging;
+//using System.IO;
+//using System.Linq;
+//using System.Runtime.InteropServices;
+//using System.Text;
+//using System.Threading;
+//using System.Threading.Tasks;
+//using System.Windows.Media.Imaging;
+//using System.Windows.Threading;
 
-namespace IctSkCommon.Camera
-{
-    public class CamNovitec : CameraBase
-    {
-        public CamNovitec() : base()
-        {
-            Maker = CameraMaker.Novitec;
-        }
-        public override string GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
-        {
-            if (sType == VideoStreamType.SubStream)
-            {
-                return $"rtsp://{IP}:{Port}/stream2";
-            }
+//namespace IctSkCommon.Camera
+//{
+//    public class CamNovitec : CameraBase
+//    {
+//        public CamNovitec() : base()
+//        {
+//            Maker = CameraMaker.Novitec;
+//        }
+//        public override string GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
+//        {
+//            if (sType == VideoStreamType.SubStream)
+//            {
+//                return $"rtsp://{IP}:{Port}/stream2";
+//            }
 
-            return "";
-        }
+//            return "";
+//        }
 
-        public override void GetSnapshot(string filepath)
-        {
+//        public override void GetSnapshot(string filepath)
+//        {
             
-        }
+//        }
 
-        public override string GetSnapshotUrl()
-        {
-            return "";
-        }
+//        public override string GetSnapshotUrl()
+//        {
+//            return "";
+//        }
 
-        public override void Start()
-        {
+//        public override void Start()
+//        {
             
-        }
+//        }
 
-        public override void Stop()
-        {
+//        public override void Stop()
+//        {
             
-        }
+//        }
 
-        #region [ SDK ]
+//        #region [ SDK ]
 
-        Handle DevHandle = new Handle();
-        DeviceManager DevManager = null;
-        novitec.CameraAPI.CLR.Camera Cam = null;
-        CameraInterface CamIF = null;
-        public List<System.Windows.Controls.Image> ShowImages = new List<System.Windows.Controls.Image>();
+//        Handle DevHandle = new Handle();
+//        DeviceManager DevManager = null;
+//        novitec.CameraAPI.CLR.Camera Cam = null;
+//        CameraInterface CamIF = null;
+//        public List<System.Windows.Controls.Image> ShowImages = new List<System.Windows.Controls.Image>();
 
-        public delegate void ReceivedImageHandler(byte[] image);
-        public event ReceivedImageHandler ReceivedImage;
+//        public delegate void ReceivedImageHandler(byte[] image);
+//        public event ReceivedImageHandler ReceivedImage;
 
-        public void InitSDK()
-        {
-            Error err;
+//        public void InitSDK()
+//        {
+//            Error err;
 
-            DevManager = new DeviceManager();
-            err = DevManager.Update();
-            CheckError(err);
+//            DevManager = new DeviceManager();
+//            err = DevManager.Update();
+//            CheckError(err);
 
-            err = DevManager.GetCameraHandleByIPAddress(IP, DevHandle);
-            CheckError(err);
+//            err = DevManager.GetCameraHandleByIPAddress(IP, DevHandle);
+//            CheckError(err);
 
-            Cam = new novitec.CameraAPI.CLR.Camera();
-            err = Cam.Connect(DevHandle);
-            CheckError(err);
+//            Cam = new novitec.CameraAPI.CLR.Camera();
+//            err = Cam.Connect(DevHandle);
+//            CheckError(err);
 
-            CamIF = new CameraInterface(Cam);
-            CamIF.GetFeature<ICommand>("CheckExternaLensConnect").Execute();
-            CamIF.GetFeature<IEnumeration>("ExternalLensSelector").SetIntValue(1);
-        }
+//            CamIF = new CameraInterface(Cam);
+//            CamIF.GetFeature<ICommand>("CheckExternaLensConnect").Execute();
+//            CamIF.GetFeature<IEnumeration>("ExternalLensSelector").SetIntValue(1);
+//        }
 
-        public void DeinitSDK()
-        {
-            if (isRun)
-                StopReceiveImage();
+//        public void DeinitSDK()
+//        {
+//            if (isRun)
+//                StopReceiveImage();
 
-            if (CamIF != null)
-            {
-                CamIF.Close();
-                CamIF.Dispose();
-            }
+//            if (CamIF != null)
+//            {
+//                CamIF.Close();
+//                CamIF.Dispose();
+//            }
 
-            if (Cam != null)
-            {
-                Cam.Disconnect();
-                Cam.Dispose();
-            }
-        }
+//            if (Cam != null)
+//            {
+//                Cam.Disconnect();
+//                Cam.Dispose();
+//            }
+//        }
 
-        #region [ Receive Image ]
+//        #region [ Receive Image ]
 
-        bool isRun = false;
-        Thread RecvThread = null;
-        public void StartReceiveImage()
-        {
-            Cam.Start();
+//        bool isRun = false;
+//        Thread RecvThread = null;
+//        public void StartReceiveImage()
+//        {
+//            Cam.Start();
 
-            isRun = true;
+//            isRun = true;
 
-            RecvThread = new Thread(DoRecv);
-            RecvThread.IsBackground = true;
-            RecvThread.Start();
-        }
+//            RecvThread = new Thread(DoRecv);
+//            RecvThread.IsBackground = true;
+//            RecvThread.Start();
+//        }
 
-        public void StopReceiveImage()
-        {
-            isRun = false;
+//        public void StopReceiveImage()
+//        {
+//            isRun = false;
 
-            if (RecvThread != null)
-            {
-                RecvThread.Join();
-            }
+//            if (RecvThread != null)
+//            {
+//                RecvThread.Join();
+//            }
 
-            RecvThread = null;
-            Cam.Stop();
-        }
+//            RecvThread = null;
+//            Cam.Stop();
+//        }
 
-        private void DoRecv()
-        {
-            ImageConverter imgConv = new ImageConverter();
+//        private void DoRecv()
+//        {
+//            ImageConverter imgConv = new ImageConverter();
 
-            while (true)
-            {
-                if (!isRun)
-                    break;
+//            while (true)
+//            {
+//                if (!isRun)
+//                    break;
 
 
-                novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
-                //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
-                Error err = Cam.GetImage(image); // Get image from frame buffer.
-                if (err.GetType() != ErrorType.NVT_OK)
-                {
-                    //Console.WriteLine($"Error - {err.GetDescription()}");
-                    continue;
-                }
+//                novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
+//                //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
+//                Error err = Cam.GetImage(image); // Get image from frame buffer.
+//                if (err.GetType() != ErrorType.NVT_OK)
+//                {
+//                    //Console.WriteLine($"Error - {err.GetDescription()}");
+//                    continue;
+//                }
 
-                byte[] imageData;
+//                byte[] imageData;
 
-                try
-                {
-                    imageData = image.GetData();
-                }
-                catch (Exception ex)
-                {
-                    continue;
-                }
+//                try
+//                {
+//                    imageData = image.GetData();
+//                }
+//                catch (Exception ex)
+//                {
+//                    continue;
+//                }
              
-                image.Dispose();
+//                image.Dispose();
 
-                imageData = GetDiffImage(imageData);
+//                imageData = GetDiffImage(imageData);
 
-                if (imageData == null)
-                    continue;
+//                if (imageData == null)
+//                    continue;
 
-                if (ShowImages.Count > 0)
-                {
-                    BitmapImage data = LoadImage(imageData); ;
-                    ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                    {
-                        foreach (var ShowImage in ShowImages)
-                        {
-                            ShowImage.Source = data;
-                        }
-                    }));
-                }
+//                if (ShowImages.Count > 0)
+//                {
+//                    BitmapImage data = LoadImage(imageData); ;
+//                    ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+//                    {
+//                        foreach (var ShowImage in ShowImages)
+//                        {
+//                            ShowImage.Source = data;
+//                        }
+//                    }));
+//                }
 
-                //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                //{
-                //    ShowImage.Source = LoadImage(imageData);
-                //}));
+//                //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+//                //{
+//                //    ShowImage.Source = LoadImage(imageData);
+//                //}));
 
-                //if (ReceivedImage != null)
-                //{
-                //    ReceivedImage(imageData);
-                //}
+//                //if (ReceivedImage != null)
+//                //{
+//                //    ReceivedImage(imageData);
+//                //}
 
-                Thread.Sleep(40);
-            }
-        }
+//                Thread.Sleep(40);
+//            }
+//        }
 
-        public static BitmapImage LoadImage(byte[] imageData)
-        {
-            if (imageData == null || imageData.Length == 0) return null;
-            var image = new BitmapImage();
-            using (var mem = new MemoryStream(imageData))
-            {
-                mem.Position = 0;
-                image.BeginInit();
-                image.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.UriSource = null;
-                image.StreamSource = mem;
-                image.EndInit();
-            }
-            image.Freeze();
-            return image;
-        }
+//        public static BitmapImage LoadImage(byte[] imageData)
+//        {
+//            if (imageData == null || imageData.Length == 0) return null;
+//            var image = new BitmapImage();
+//            using (var mem = new MemoryStream(imageData))
+//            {
+//                mem.Position = 0;
+//                image.BeginInit();
+//                image.CreateOptions = BitmapCreateOptions.PreservePixelFormat;
+//                image.CacheOption = BitmapCacheOption.OnLoad;
+//                image.UriSource = null;
+//                image.StreamSource = mem;
+//                image.EndInit();
+//            }
+//            image.Freeze();
+//            return image;
+//        }
 
-        Mat data_a = null, data_b = null, data_c = null;
-        private byte[] GetDiffImage(byte[] data)
-        {
-            Mat input_data = Mat.FromImageData(data);
-            Cv2.Resize(input_data, input_data, new OpenCvSharp.Size(640, 480));
+//        Mat data_a = null, data_b = null, data_c = null;
+//        private byte[] GetDiffImage(byte[] data)
+//        {
+//            Mat input_data = Mat.FromImageData(data);
+//            Cv2.Resize(input_data, input_data, new OpenCvSharp.Size(640, 480));
 
-            if (data_a == null)
-            {
-                data_a = input_data;
-                return null;
-            }
-            else if (data_b == null)
-            {
-                data_b = input_data;
-                return null;
-            }
+//            if (data_a == null)
+//            {
+//                data_a = input_data;
+//                return null;
+//            }
+//            else if (data_b == null)
+//            {
+//                data_b = input_data;
+//                return null;
+//            }
 
-            data_c = input_data;
+//            data_c = input_data;
 
-            Mat draw = new Mat();
-            data_c.CopyTo(draw);
+//            Mat draw = new Mat();
+//            data_c.CopyTo(draw);
 
-            Mat data_a_gray = new Mat();
-            Mat data_b_gray = new Mat();
-            Mat data_c_gray = new Mat();
+//            Mat data_a_gray = new Mat();
+//            Mat data_b_gray = new Mat();
+//            Mat data_c_gray = new Mat();
 
-            Cv2.CvtColor(data_a, data_a_gray, ColorConversionCodes.RGB2GRAY);
-            Cv2.CvtColor(data_b, data_b_gray, ColorConversionCodes.RGB2GRAY);
-            Cv2.CvtColor(data_c, data_c_gray, ColorConversionCodes.RGB2GRAY);
+//            Cv2.CvtColor(data_a, data_a_gray, ColorConversionCodes.RGB2GRAY);
+//            Cv2.CvtColor(data_b, data_b_gray, ColorConversionCodes.RGB2GRAY);
+//            Cv2.CvtColor(data_c, data_c_gray, ColorConversionCodes.RGB2GRAY);
 
-            Mat diff1 = new Mat();
-            Mat diff2 = new Mat();
-            Cv2.Absdiff(data_a_gray, data_b_gray, diff1);
-            Cv2.Absdiff(data_b_gray, data_c_gray, diff2);
+//            Mat diff1 = new Mat();
+//            Mat diff2 = new Mat();
+//            Cv2.Absdiff(data_a_gray, data_b_gray, diff1);
+//            Cv2.Absdiff(data_b_gray, data_c_gray, diff2);
 
-            int thresh = 25, max_diff = 5;
-            Mat diff1_t = new Mat();
-            Mat diff2_t = new Mat();
-            Cv2.Threshold(diff1, diff1_t, thresh, 255, ThresholdTypes.Binary);
-            Cv2.Threshold(diff2, diff2_t, thresh, 255, ThresholdTypes.Binary);
+//            int thresh = 25, max_diff = 5;
+//            Mat diff1_t = new Mat();
+//            Mat diff2_t = new Mat();
+//            Cv2.Threshold(diff1, diff1_t, thresh, 255, ThresholdTypes.Binary);
+//            Cv2.Threshold(diff2, diff2_t, thresh, 255, ThresholdTypes.Binary);
 
-            Mat diff = new Mat();
-            Cv2.BitwiseAnd(diff1_t, diff2_t, diff);
+//            Mat diff = new Mat();
+//            Cv2.BitwiseAnd(diff1_t, diff2_t, diff);
 
-            Mat k = Cv2.GetStructuringElement(MorphShapes.Cross, new OpenCvSharp.Size(3, 3));
-            Cv2.MorphologyEx(diff, diff, MorphTypes.Open, k);
+//            Mat k = Cv2.GetStructuringElement(MorphShapes.Cross, new OpenCvSharp.Size(3, 3));
+//            Cv2.MorphologyEx(diff, diff, MorphTypes.Open, k);
 
-            int diff_cnt = Cv2.CountNonZero(diff);
+//            int diff_cnt = Cv2.CountNonZero(diff);
 
-            if (diff_cnt > max_diff)
-            {
-                int min_x = diff.Cols, max_x = 0, min_y = diff.Rows, max_y = 0;
-
-
-                for (int i = 0; i < diff.Rows; i++)
-                {
-                    for (int j = 0; j < diff.Cols; j++)
-                    {
-                        var pt = diff.At<Vec3b>(i, j);
-                        if (!(pt.Item0 == 0) || !(pt.Item1 == 0) || !(pt.Item2 == 0))
-                        {
-                            if (min_x > j)
-                                min_x = j;
-                            if (max_x < j)
-                                max_x = j;
-                            if (min_y > i)
-                                min_y = i;
-                            if (max_y < i)
-                                max_y = i;
-                        }
-                    }
-                }
-
-                Cv2.Rectangle(draw, new OpenCvSharp.Point(min_x, min_y), new OpenCvSharp.Point(max_x, max_y), new Scalar(0, 255, 0), 2);
-            }
+//            if (diff_cnt > max_diff)
+//            {
+//                int min_x = diff.Cols, max_x = 0, min_y = diff.Rows, max_y = 0;
 
 
-            Cv2.CvtColor(diff, diff, ColorConversionCodes.GRAY2RGB);
-            Cv2.HConcat(new Mat[] { draw, diff }, draw);
+//                for (int i = 0; i < diff.Rows; i++)
+//                {
+//                    for (int j = 0; j < diff.Cols; j++)
+//                    {
+//                        var pt = diff.At<Vec3b>(i, j);
+//                        if (!(pt.Item0 == 0) || !(pt.Item1 == 0) || !(pt.Item2 == 0))
+//                        {
+//                            if (min_x > j)
+//                                min_x = j;
+//                            if (max_x < j)
+//                                max_x = j;
+//                            if (min_y > i)
+//                                min_y = i;
+//                            if (max_y < i)
+//                                max_y = i;
+//                        }
+//                    }
+//                }
 
-            data_b.CopyTo(data_a);
-            data_c.CopyTo(data_b);
+//                Cv2.Rectangle(draw, new OpenCvSharp.Point(min_x, min_y), new OpenCvSharp.Point(max_x, max_y), new Scalar(0, 255, 0), 2);
+//            }
 
-            input_data.Dispose();
-            //data_a_gray.Dispose();
-            //data_b_gray.Dispose();
-            data_c_gray.Dispose();
-            diff1.Dispose();
-            diff2.Dispose();
-            diff1_t.Dispose();
-            diff2_t.Dispose();
-            k.Dispose();
 
-            return draw.ToBytes();
-        }
+//            Cv2.CvtColor(diff, diff, ColorConversionCodes.GRAY2RGB);
+//            Cv2.HConcat(new Mat[] { draw, diff }, draw);
 
-        #endregion
+//            data_b.CopyTo(data_a);
+//            data_c.CopyTo(data_b);
 
-        private void CheckError(Error err)
-        {
-            if (err.GetType() != ErrorType.NVT_OK)
-            {
-                throw new Exception(err.GetDescription());
-            }
-        }
+//            input_data.Dispose();
+//            //data_a_gray.Dispose();
+//            //data_b_gray.Dispose();
+//            data_c_gray.Dispose();
+//            diff1.Dispose();
+//            diff2.Dispose();
+//            diff1_t.Dispose();
+//            diff2_t.Dispose();
+//            k.Dispose();
 
-        public void SetControl(PTZCommand cmd, int val)
-        {
-            switch (cmd)
-            {
-                case PTZCommand.PTZ_Zoom:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalZoomPosition");
-                        ret.SetValue(val);
+//            return draw.ToBytes();
+//        }
 
-                        break;
-                    }
+//        #endregion
 
-                case PTZCommand.PTZ_Focus:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalFocusPosition");
-                        ret.SetValue(val);
+//        private void CheckError(Error err)
+//        {
+//            if (err.GetType() != ErrorType.NVT_OK)
+//            {
+//                throw new Exception(err.GetDescription());
+//            }
+//        }
 
-                        break;
-                    }
+//        public void SetControl(PTZCommand cmd, int val)
+//        {
+//            switch (cmd)
+//            {
+//                case PTZCommand.PTZ_Zoom:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalZoomPosition");
+//                        ret.SetValue(val);
 
-                case PTZCommand.PTZ_Iris:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalIrisPosition");
-                        ret.SetValue(val);
+//                        break;
+//                    }
 
-                        break;
-                    }
-            }
-        }
+//                case PTZCommand.PTZ_Focus:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalFocusPosition");
+//                        ret.SetValue(val);
 
-        public object GetControl(PTZCommand cmd, string val)
-        {
-            switch(cmd)
-            {
-                case PTZCommand.PTZ_Zoom:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalZoomPosition");
+//                        break;
+//                    }
 
-                        if (val == "MAX")
-                            return (int)ret.GetMax();
-                        else if (val == "MIN")
-                            return (int)ret.GetMin();
-                        else if (val == "VALUE")
-                            return (int)ret.GetValue();
+//                case PTZCommand.PTZ_Iris:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalIrisPosition");
+//                        ret.SetValue(val);
 
-                        break;
-                    }
+//                        break;
+//                    }
+//            }
+//        }
 
-                case PTZCommand.PTZ_Focus:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalFocusPosition");
+//        public object GetControl(PTZCommand cmd, string val)
+//        {
+//            switch(cmd)
+//            {
+//                case PTZCommand.PTZ_Zoom:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalZoomPosition");
 
-                        if (val == "MAX")
-                            return (int)ret.GetMax();
-                        else if (val == "MIN")
-                            return (int)ret.GetMin();
-                        else if (val == "VALUE")
-                            return (int)ret.GetValue();
+//                        if (val == "MAX")
+//                            return (int)ret.GetMax();
+//                        else if (val == "MIN")
+//                            return (int)ret.GetMin();
+//                        else if (val == "VALUE")
+//                            return (int)ret.GetValue();
 
-                        break;
-                    }
+//                        break;
+//                    }
 
-                case PTZCommand.PTZ_Iris:
-                    {
-                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalIrisPosition");
+//                case PTZCommand.PTZ_Focus:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalFocusPosition");
 
-                        if (val == "MAX")
-                            return (int)ret.GetMax();
-                        else if (val == "MIN")
-                            return (int)ret.GetMin();
-                        else if (val == "VALUE")
-                            return (int)ret.GetValue();
+//                        if (val == "MAX")
+//                            return (int)ret.GetMax();
+//                        else if (val == "MIN")
+//                            return (int)ret.GetMin();
+//                        else if (val == "VALUE")
+//                            return (int)ret.GetValue();
 
-                        break;
-                    }
-            }
+//                        break;
+//                    }
 
-            return null;
-        }
+//                case PTZCommand.PTZ_Iris:
+//                    {
+//                        IInteger ret = CamIF.GetFeature<IInteger>("ExternalIrisPosition");
 
-        #endregion
-    }
-}
+//                        if (val == "MAX")
+//                            return (int)ret.GetMax();
+//                        else if (val == "MIN")
+//                            return (int)ret.GetMin();
+//                        else if (val == "VALUE")
+//                            return (int)ret.GetValue();
+
+//                        break;
+//                    }
+//            }
+
+//            return null;
+//        }
+
+//        #endregion
+//    }
+//}

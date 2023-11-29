@@ -33,9 +33,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="NovitecCameraAPICLR">
-      <HintPath>C:\Program Files\Novitec\Novitec Camera SDK\x86\bin\NovitecCameraAPICLR.dll</HintPath>
-    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Configuration" />
