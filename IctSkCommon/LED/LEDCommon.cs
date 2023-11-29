@@ -285,6 +285,7 @@ namespace IctSkCommon.LED
         {
             Stop = 0,
             Slide = 1,
+            Blink = 2,
         }
 
         public enum VideoSpeedRatio
@@ -326,12 +327,20 @@ namespace IctSkCommon.LED
             public ImageType Itype = ImageType.Stop;
             public SignTypes SignType = SignTypes.None;
             public bool UseOnce { get; set; }
+            public double BlinkIntervalMilliSec { get; set; } = 500;
 
             FileInfo _SignFile = null;
             public FileInfo SignFile
             {
                 get { return _SignFile; }
                 set { _SignFile = value; _ThumbNail = null; }
+            }
+
+            FileInfo _SignBlinkFile = null;
+            public FileInfo SignBlinkFile
+            {
+                get { return _SignBlinkFile; }
+                set { _SignBlinkFile = value; }
             }
 
 
@@ -723,6 +732,7 @@ namespace IctSkCommon.LED
                     CheckProgram = 1,
                     ModBasicPicture = 1000,
                     ModStopSignalPicture = 1001,
+                    ModNoIntrudeCarPicture = 1019,
                     ModStopLineEventSign = 1002,
                     ModDFSEventSign = 1003,
                     ModDFSWarningEventSign = 1004,
@@ -786,6 +796,7 @@ namespace IctSkCommon.LED
                     public static readonly string EventType_DetectJayWalk = "eventtype_detectjaywalk";
                     public static readonly string EventType_DetectMotorBike = "eventtype_detectmotorbike";
                     public static readonly string EventType_DetectPerson = "eventtype_detectperson";
+                    public static readonly string EventType_DetectBicycle = "eventtype_detectbicycle";
                     public static readonly string EventArray = "event_array";
                     public static readonly string EventTypeName = "event_typename";
                     public static readonly string EventPosition = "event_position";
@@ -831,6 +842,12 @@ namespace IctSkCommon.LED
                     #region [ 보행자 ]
 
                     public static readonly string DetectPerson_HoldingTimeSec = "detectperson_holdingtimesec";
+
+                    #endregion
+
+                    #region [ 자전거 ]
+
+                    public static readonly string DetectBicycle_HoldingTimeSec = "detectbicycle_holdingtimesec";
 
                     #endregion
 
