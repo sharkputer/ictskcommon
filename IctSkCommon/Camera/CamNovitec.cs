@@ -1,4 +1,5 @@
-﻿using novitec.CameraAPI.CLR;
+﻿using IctSkCommon.Utils;
+using novitec.CameraAPI.CLR;
 using novitec.CameraAPI.CLR.GenICam;
 using OpenCvSharp;
 using System;
@@ -60,11 +61,15 @@ namespace IctSkCommon.Camera
         novitec.CameraAPI.CLR.Camera Cam = null;
         CameraInterface CamIF = null;
         public List<System.Windows.Controls.Image> ShowImages = new List<System.Windows.Controls.Image>();
+        IEnumeration LineSelector = null;
+        IEnumeration LineSource = null;
+        IEnumeration FilterSwitcher = null;
+        IBoolean LineInverter = null;
 
         //public delegate void ReceivedImageHandler(byte[] image);
         //public event ReceivedImageHandler ReceivedImage;
 
-        
+
 
         public void InitSDK()
         {
@@ -84,6 +89,11 @@ namespace IctSkCommon.Camera
             CamIF = new CameraInterface(Cam);
             CamIF.GetFeature<ICommand>("CheckExternaLensConnect").Execute();
             CamIF.GetFeature<IEnumeration>("ExternalLensSelector").SetIntValue(1);
+
+            LineSelector = CamIF.GetFeature<IEnumeration>("LineSelector");
+            LineSource = CamIF.GetFeature<IEnumeration>("LineSource");
+            LineInverter = CamIF.GetFeature<IBoolean>("LineInverter");
+            FilterSwitcher = CamIF.GetFeature<IEnumeration>("FilterSwitcher");
         }
 
         public void DeinitSDK()
@@ -140,67 +150,86 @@ namespace IctSkCommon.Camera
 
             while (true)
             {
-                if (!isRun)
-                    break;
-                //DateTime dt = DateTime.Now;
-                novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
-                //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
-                Error err = Cam.GetImage(image); // Get image from frame buffer.
-                if (err.GetType() != ErrorType.NVT_OK)
-                {
-                    //Console.WriteLine($"Error - {err.GetDescription()}");
-                    continue;
-                }
-
-                byte[] imageData;
-
                 try
                 {
-                    imageData = image.GetData();
-                }
-                catch (Exception ex)
-                {
-                    continue;
-                }
-             
-                image.Dispose();
-
-                //imageData = GetDiffImage(imageData);
-
-                //if (imageData == null)
-                //    continue;
-
-                CheckAndPutImage(imageData);
-
-
-
-
-                if (ShowImages.Count > 0)
-                {
-                    BitmapImage data = LoadImage(imageData);
-                    ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                    //LogFile.WriteLog("Test0");
+                    if (!isRun)
+                        break;
+                    //DateTime dt = DateTime.Now;
+                    novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
+                    //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
+                    Error err = Cam.GetImage(image, 1000); // Get image from frame buffer.
+                    if (err.GetType() != ErrorType.NVT_OK)
                     {
-                        foreach (var ShowImage in ShowImages)
+                        //Console.WriteLine($"Error - {err.GetDescription()}");
+                        //LogFile.WriteLog($"Test0-1 index: {err.GetType()}, Desc : {err.GetDescription()}");
+                        continue;
+                    }
+
+                    byte[] imageData;
+
+                    //LogFile.WriteLog("Test1");
+
+                    try
+                    {
+                        imageData = image.GetData();
+                    }
+                    catch (Exception ex)
+                    {
+                        continue;
+                    }
+
+                    image.Dispose();
+
+                    //imageData = GetDiffImage(imageData);
+
+                    //if (imageData == null)
+                    //    continue;
+
+                    //LogFile.WriteLog("Test2");
+
+                    CheckAndPutImage(imageData);
+
+
+
+
+                    if (ShowImages.Count > 0)
+                    {
+                        BitmapImage data = LoadImage(imageData);
+                        ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
                         {
-                            ShowImage.Source = data;
-                        }
-                    }));
+                            foreach (var ShowImage in ShowImages)
+                            {
+                                ShowImage.Source = data;
+                            }
+                        }));
+                    }
+
+                    //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                    //{
+                    //    ShowImage.Source = LoadImage(imageData);
+                    //}));
+
+                    //if (ReceivedImage != null)
+                    //{
+                    //    ReceivedImage(imageData);
+                    //}
+
+                    //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
+
+
+                    //Task.Delay(TimeSpan.FromMilliseconds(200));
+                    //Thread.Sleep(2000);
                 }
-
-                //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                //{
-                //    ShowImage.Source = LoadImage(imageData);
-                //}));
-
-                //if (ReceivedImage != null)
-                //{
-                //    ReceivedImage(imageData);
-                //}
-
-                //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
-
-
-                Thread.Sleep(10);
+                catch(Exception ex)
+                {
+                    LogFile.WriteLog($"Error DoRecv\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                }
+                finally
+                {
+                    Task.Delay(TimeSpan.FromMilliseconds(100));
+                }
+                
             }
         }
 
@@ -251,6 +280,7 @@ namespace IctSkCommon.Camera
 
             if (dt_sub >= PutImage_Interval)
             {
+                LogFile.WriteLog("Test3");
                 ProcessImage_Q.Enqueue(image);
                 LastPutImage_T = DateTime.Now;
             }
@@ -495,6 +525,23 @@ namespace IctSkCommon.Camera
             }
 
             return null;
+        }
+
+        public void SetLight(bool IsOn)
+        {
+            if (IsOn)
+            {
+                FilterSwitcher.SetSymbolicValue("BareGlass");
+                LineSelector.SetSymbolicValue("Line2");
+                LineSource.SetSymbolicValue("ExposureActive");
+                LineInverter.SetValue(false);
+            }
+            else
+            {
+                FilterSwitcher.SetSymbolicValue("IRCutFilter");
+                LineSelector.SetSymbolicValue("Line2");
+                LineSource.SetSymbolicValue("Off");
+            }
         }
 
         #endregion
