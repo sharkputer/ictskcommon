@@ -69,8 +69,6 @@ namespace IctSkCommon.Camera
         //public delegate void ReceivedImageHandler(byte[] image);
         //public event ReceivedImageHandler ReceivedImage;
 
-
-
         public void InitSDK()
         {
             Error err;
@@ -80,7 +78,7 @@ namespace IctSkCommon.Camera
             CheckError(err);
 
             err = DevManager.GetCameraHandleByIPAddress(IP, DevHandle);
-            CheckError(err);
+            CheckError(err); 
 
             Cam = new novitec.CameraAPI.CLR.Camera();
             err = Cam.Connect(DevHandle);
@@ -118,7 +116,7 @@ namespace IctSkCommon.Camera
 
         bool isRun = false;
         Thread RecvThread = null;
-        public void StartReceiveImage()
+        public void StartReceiveImage(bool IsImgProc)
         {
             Cam.Start();
 
@@ -127,6 +125,13 @@ namespace IctSkCommon.Camera
             RecvThread = new Thread(DoRecv);
             RecvThread.IsBackground = true;
             RecvThread.Start();
+
+            IsUseProcessImage = IsImgProc;
+
+            if(IsUseProcessImage)
+            {
+                InitImgProc();
+            }
             //StartImageProc();
         }
 
@@ -142,11 +147,61 @@ namespace IctSkCommon.Camera
             RecvThread = null;
             Cam.Stop();
             //StopImageProc();
+
+            if(IsUseProcessImage)
+            {
+                DeinitImgProc();
+            }
+        }
+        #region [ pointor - img proc ]
+        BackgroundSubtractorMOG2 mog2 = null;
+
+        public void InitImgProc()
+        {
+            mog2 = BackgroundSubtractorMOG2.Create();
         }
 
+        public void DeinitImgProc()
+        {
+            mog2.Dispose();
+            mog2 = null;
+        }
+
+        public bool ImgProc(byte [] imgData)
+        {
+            if (mog2 == null)
+                return false;
+
+            using (Mat inImg = Mat.FromImageData(imgData))
+            using (Mat grayImg = new Mat()) 
+            using (Mat resizeImg = new Mat())
+            using (Mat fgMaskImg = new Mat())
+            {
+                // resize
+                System.Drawing.SizeF ResizeSize = new System.Drawing.SizeF(640, 480);
+                Cv2.Resize(inImg, resizeImg, new OpenCvSharp.Size(ResizeSize.Width, ResizeSize.Height));
+                Cv2.ImShow("resize", resizeImg);
+
+                // gray scale
+                Cv2.CvtColor(resizeImg, grayImg, ColorConversionCodes.RGB2GRAY);
+                Cv2.ImShow("gray", grayImg);
+
+                // mog2
+                mog2.Apply(grayImg, fgMaskImg);
+
+                Cv2.ImShow("result", fgMaskImg);
+
+                Cv2.WaitKey(1);
+            }
+
+            return false;
+        }
+        #endregion
         private void DoRecv()
         {
             ImageConverter imgConv = new ImageConverter();
+
+            novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
 
             while (true)
             {
@@ -156,9 +211,9 @@ namespace IctSkCommon.Camera
                     if (!isRun)
                         break;
                     //DateTime dt = DateTime.Now;
-                    novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
                     //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
                     Error err = Cam.GetImage(image, 1000); // Get image from frame buffer.
+
                     if (err.GetType() != ErrorType.NVT_OK)
                     {
                         //Console.WriteLine($"Error - {err.GetDescription()}");
@@ -179,7 +234,10 @@ namespace IctSkCommon.Camera
                         continue;
                     }
 
-                    image.Dispose();
+                    if(IsUseProcessImage)
+                    {
+                        ImgProc(imageData);
+                    }
 
                     //imageData = GetDiffImage(imageData);
 
@@ -188,10 +246,7 @@ namespace IctSkCommon.Camera
 
                     //LogFile.WriteLog("Test2");
 
-                    CheckAndPutImage(imageData);
-
-
-
+                    //CheckAndPutImage(imageData);
 
                     if (ShowImages.Count > 0)
                     {
@@ -227,10 +282,14 @@ namespace IctSkCommon.Camera
                 }
                 finally
                 {
-                    Task.Delay(TimeSpan.FromMilliseconds(100));
+                    //Task.Delay(TimeSpan.FromMilliseconds(100));
+                    Thread.Sleep(10);
                 }
                 
             }
+
+
+            image.Dispose();
         }
 
         public static BitmapImage LoadImage(byte[] imageData)
