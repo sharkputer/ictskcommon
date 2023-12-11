@@ -146,91 +146,94 @@ namespace IctSkCommon.Camera
 
         private void DoRecv()
         {
-            ImageConverter imgConv = new ImageConverter();
+            Task.Run(async () =>  {
+                ImageConverter imgConv = new ImageConverter();
 
-            while (true)
-            {
-                try
+                while (true)
                 {
-                    //LogFile.WriteLog("Test0");
-                    if (!isRun)
-                        break;
-                    //DateTime dt = DateTime.Now;
-                    novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
-                    //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
-                    Error err = Cam.GetImage(image, 1000); // Get image from frame buffer.
-                    if (err.GetType() != ErrorType.NVT_OK)
-                    {
-                        //Console.WriteLine($"Error - {err.GetDescription()}");
-                        //LogFile.WriteLog($"Test0-1 index: {err.GetType()}, Desc : {err.GetDescription()}");
-                        continue;
-                    }
-
-                    byte[] imageData;
-
-                    //LogFile.WriteLog("Test1");
-
                     try
                     {
-                        imageData = image.GetData();
+                        //LogFile.WriteLog("Test0");
+                        if (!isRun)
+                            break;
+                        //DateTime dt = DateTime.Now;
+                        novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
+                        //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
+                        Error err = Cam.GetImage(image, 1000); // Get image from frame buffer.
+                        if (err.GetType() != ErrorType.NVT_OK)
+                        {
+                            //Console.WriteLine($"Error - {err.GetDescription()}");
+                            //LogFile.WriteLog($"Test0-1 index: {err.GetType()}, Desc : {err.GetDescription()}");
+                            continue;
+                        }
+
+                        byte[] imageData;
+
+                        //LogFile.WriteLog("Test1");
+
+                        try
+                        {
+                            imageData = image.GetData();
+                        }
+                        catch (Exception ex)
+                        {
+                            continue;
+                        }
+
+                        image.Dispose();
+
+                        //imageData = GetDiffImage(imageData);
+
+                        //if (imageData == null)
+                        //    continue;
+
+                        //LogFile.WriteLog("Test2");
+
+                        CheckAndPutImage(imageData);
+
+
+
+
+                        if (ShowImages.Count > 0)
+                        {
+                            BitmapImage data = LoadImage(imageData);
+                            ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                            {
+                                foreach (var ShowImage in ShowImages)
+                                {
+                                    ShowImage.Source = data;
+                                }
+                            }));
+                        }
+
+                        //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                        //{
+                        //    ShowImage.Source = LoadImage(imageData);
+                        //}));
+
+                        //if (ReceivedImage != null)
+                        //{
+                        //    ReceivedImage(imageData);
+                        //}
+
+                        //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
+
+
+                        //Task.Delay(TimeSpan.FromMilliseconds(200));
+                        //Thread.Sleep(2000);
                     }
                     catch (Exception ex)
                     {
-                        continue;
+                        LogFile.WriteLog($"Error DoRecv\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                     }
-
-                    image.Dispose();
-
-                    //imageData = GetDiffImage(imageData);
-
-                    //if (imageData == null)
-                    //    continue;
-
-                    //LogFile.WriteLog("Test2");
-
-                    CheckAndPutImage(imageData);
-
-
-
-
-                    if (ShowImages.Count > 0)
+                    finally
                     {
-                        BitmapImage data = LoadImage(imageData);
-                        ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                        {
-                            foreach (var ShowImage in ShowImages)
-                            {
-                                ShowImage.Source = data;
-                            }
-                        }));
+                        await Task.Delay(TimeSpan.FromMilliseconds(200));
                     }
 
-                    //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                    //{
-                    //    ShowImage.Source = LoadImage(imageData);
-                    //}));
-
-                    //if (ReceivedImage != null)
-                    //{
-                    //    ReceivedImage(imageData);
-                    //}
-
-                    //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
-
-
-                    //Task.Delay(TimeSpan.FromMilliseconds(200));
-                    //Thread.Sleep(2000);
                 }
-                catch(Exception ex)
-                {
-                    LogFile.WriteLog($"Error DoRecv\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
-                }
-                finally
-                {
-                    Task.Delay(TimeSpan.FromMilliseconds(100));
-                }
-                
-            }
+            });
+            
         }
 
         public static BitmapImage LoadImage(byte[] imageData)
