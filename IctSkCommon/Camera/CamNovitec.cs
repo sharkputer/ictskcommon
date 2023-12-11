@@ -1,4 +1,5 @@
 ﻿using IctSkCommon.Utils;
+using IctSkCommon.Utils.ThreadSafe;
 using novitec.CameraAPI.CLR;
 using novitec.CameraAPI.CLR.GenICam;
 using OpenCvSharp;
@@ -190,6 +191,7 @@ namespace IctSkCommon.Camera
                 mog2.Apply(grayImg, fgMaskImg);
 
                 Cv2.ImShow("result", fgMaskImg);
+                
 
                 Cv2.WaitKey(1);
             }
@@ -234,10 +236,10 @@ namespace IctSkCommon.Camera
                         continue;
                     }
 
-                    if(IsUseProcessImage)
-                    {
-                        ImgProc(imageData);
-                    }
+                    //if(IsUseProcessImage)
+                    //{
+                    //    ImgProc(imageData);
+                    //}
 
                     //imageData = GetDiffImage(imageData);
 
@@ -246,7 +248,7 @@ namespace IctSkCommon.Camera
 
                     //LogFile.WriteLog("Test2");
 
-                    //CheckAndPutImage(imageData);
+                    CheckAndPutImage(imageData);
 
                     if (ShowImages.Count > 0)
                     {
@@ -283,7 +285,7 @@ namespace IctSkCommon.Camera
                 finally
                 {
                     //Task.Delay(TimeSpan.FromMilliseconds(100));
-                    Thread.Sleep(10);
+                    Thread.Sleep(50);
                 }
                 
             }
@@ -313,9 +315,10 @@ namespace IctSkCommon.Camera
         #region [ Image Process Func ]
 
         DateTime LastPutImage_T = DateTime.Now;
-        TimeSpan PutImage_Interval = TimeSpan.FromMilliseconds(800);
+        TimeSpan PutImage_Interval = TimeSpan.FromMilliseconds(50);
         public bool IsUseProcessImage = false;
-        public ConcurrentQueue<byte[]> ProcessImage_Q = new ConcurrentQueue<byte[]>();
+        //public ConcurrentQueue<byte[]> ProcessImage_Q = new ConcurrentQueue<byte[]>();
+        public ConcurrentList<byte[]> ProcessImage_L = new ConcurrentList<byte[]>();
 
         //bool ContinueImageProc = false;
         //private void StartImageProc()
@@ -339,8 +342,8 @@ namespace IctSkCommon.Camera
 
             if (dt_sub >= PutImage_Interval)
             {
-                LogFile.WriteLog("Test3");
-                ProcessImage_Q.Enqueue(image);
+                //LogFile.WriteLog("Test3");
+                ProcessImage_L.Add(image);
                 LastPutImage_T = DateTime.Now;
             }
         }
