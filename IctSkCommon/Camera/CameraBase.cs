@@ -19,6 +19,7 @@ namespace IctSkCommon.Camera
         WonWoo,
         Novitec,
         B1,
+        Techwin6037,
         Unknown,
     };
 
@@ -128,18 +129,39 @@ namespace IctSkCommon.Camera
                 String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
                 if (strUri != "")
                 {
-                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
-                    request.Credentials = new NetworkCredential(UserID, UserPwd);
-
-                    HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
-
-                    if (response.StatusCode == HttpStatusCode.OK)
+                    if (Maker == CameraMaker.Techwin6037)
                     {
-
+                        Uri url = new Uri(strUri);
+                        string[] spliter = strUri.Split('/');
+                        string merge = string.Empty;
+                        int counter = 0;
+                        foreach (string s in spliter)
+                        {
+                            if (counter > 2)
+                            {
+                                merge += "/";
+                                merge += s;
+                            }
+                            counter++;
+                        }
+                        DigestAuthFixer digest = new DigestAuthFixer(spliter[2], UserID, UserPwd);
+                        var rtr_stream = digest.GrabResponse(merge);
                     }
+                    else
+                    {
+                        HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                        request.Credentials = new NetworkCredential(UserID, UserPwd);
+                        request.PreAuthenticate = true;
+                        HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
 
-                    response.Close();
-                    response.Dispose();
+                        if (response.StatusCode == HttpStatusCode.OK)
+                        {
+
+                        }
+
+                        response.Close();
+                        response.Dispose();
+                    }
                 }
             }
             catch (Exception ex)
@@ -275,6 +297,9 @@ namespace IctSkCommon.Camera
                     break;
                 case CameraMaker.B1:
                     cam = new CamB1();
+                    break;
+                case CameraMaker.Techwin6037:
+                    cam = new CamTechwin6037();
                     break;
             }
 

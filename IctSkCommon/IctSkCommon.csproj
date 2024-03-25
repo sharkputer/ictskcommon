@@ -77,6 +77,7 @@
     <Compile Include="AppConfiguration.cs" />
     <Compile Include="Camera\CamB1.cs" />
     <Compile Include="Camera\CamNovitec.cs" />
+    <Compile Include="Camera\CamTechwin6037.cs" />
     <Compile Include="Camera\CamWonWoo.cs" />
     <Compile Include="Camera\CHCNetSDK.cs" />
     <Compile Include="Client\MultipartFormBuilder.cs" />
@@ -123,6 +124,7 @@
     <Compile Include="DatabaseInfo.cs" />
     <Compile Include="Utils\AESEncrypt.cs" />
     <Compile Include="Utils\Clipboard.cs" />
+    <Compile Include="Utils\DigestAuth.cs" />
     <Compile Include="Utils\IctSkUtils.cs" />
     <Compile Include="Utils\ImageUtils.cs" />
     <Compile Include="Utils\INIFileManager.cs" />
