@@ -271,8 +271,6 @@ namespace IctSkCommon.Camera
                     break;
             }
 
-            
-
             return strRet;
         }
 
