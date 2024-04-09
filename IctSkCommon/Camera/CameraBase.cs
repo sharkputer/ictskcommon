@@ -20,6 +20,7 @@ namespace IctSkCommon.Camera
         Novitec,
         B1,
         Techwin6037,
+        Honeywell,
         Unknown,
     };
 
@@ -121,7 +122,7 @@ namespace IctSkCommon.Camera
             this.Desc = desc;
         }
 
-        public async void SendPtzCommand(PTZCommand cmd,
+        public virtual async void SendPtzCommand(PTZCommand cmd,
             int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
         {
             try
@@ -147,6 +148,7 @@ namespace IctSkCommon.Camera
                         DigestAuthFixer digest = new DigestAuthFixer(spliter[2], UserID, UserPwd);
                         var rtr_stream = digest.GrabResponse(merge);
                     }
+                    else if (Maker == CameraMaker.Honeywell) { }
                     else
                     {
                         HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
@@ -300,6 +302,9 @@ namespace IctSkCommon.Camera
                     break;
                 case CameraMaker.Techwin6037:
                     cam = new CamTechwin6037();
+                    break;
+                case CameraMaker.Honeywell:
+                    cam = new CamHoneywell();
                     break;
             }
 

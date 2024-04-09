@@ -76,6 +76,7 @@
   <ItemGroup>
     <Compile Include="AppConfiguration.cs" />
     <Compile Include="Camera\CamB1.cs" />
+    <Compile Include="Camera\CamHoneywell.cs" />
     <Compile Include="Camera\CamNovitec.cs" />
     <Compile Include="Camera\CamTechwin6037.cs" />
     <Compile Include="Camera\CamWonWoo.cs" />
