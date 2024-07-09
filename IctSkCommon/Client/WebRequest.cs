@@ -228,6 +228,41 @@ namespace IctSkCommon.Client
             return ret;
         }
 
+        public static ResponseData RequestPost(string url, string msg, int timeoutms = 3000)
+        {
+            ResponseData ret = new ResponseData();
+
+            try
+            {
+                WebRequest request = WebRequest.Create(url);
+                request.Timeout = timeoutms;
+                request.Method = "POST";
+                request.ContentType = "application/json";
+
+                using (StreamWriter writer = new StreamWriter(request.GetRequestStream()))
+                {
+                    writer.Write(msg == null ? "" : msg);
+                    writer.Flush();
+                }
+
+                using (WebResponse response = request.GetResponse())
+                using (Stream dataStream = response.GetResponseStream())
+                using (StreamReader reader = new StreamReader(dataStream))
+                {
+                    ret.IsSuccess = true;
+                    ret.Response = reader.ReadToEnd();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                ret.IsSuccess = false;
+                ret.Ex = ex;
+            }
+
+            return ret;
+        }
+
         public static ResponseData RequestPost(string url, MultipartFormBuilder multipart, int timeoutms = 3000)
         {
             ResponseData ret = new ResponseData();

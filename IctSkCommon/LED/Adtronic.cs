@@ -259,6 +259,46 @@ namespace IctSkCommon.LED
             return client;
         }
 
+        public static byte[] SendRoomToBytes(string ip, int port, Room room, string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink, EffectOpen effectopen, EffectClose effectclose, EffectSpeed effectspeed, StayTime staytime)
+        {
+            int checklenght = text.Length + textcolor.Count + backgroundcolor.Count + fontfamily.Count;
+            if (!(checklenght == (text.Length * 4)))
+            {
+                throw new Exception("Non Match Text and Property");
+            }
+
+            byte[] buf = new byte[1024];
+            Array.Clear(buf, 0, buf.Length);
+            int len = 551;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+            buf[3] = (byte)Command.SendRoom;
+            buf[4] = (byte)room;
+            buf[5] = 0;
+            buf[6] = (byte)effectopen;
+            buf[7] = (byte)staytime;
+            buf[8] = (byte)effectclose;
+            buf[9] = (byte)effectspeed;
+
+            byte[] textbytes = Encoding.Default.GetBytes(text);
+            byte[] textpropbytes = MakePropertyArray(text, textcolor, backgroundcolor, fontfamily, isblink);
+
+            Array.Copy(textbytes, 0, buf, 37, textbytes.Length);
+            Array.Copy(textpropbytes, 0, buf, 293, textbytes.Length);
+
+            int sum = 0;
+
+            for (int i = 0; i < (len - 2); i++)
+                sum += buf[i];
+
+            buf[549] = (byte)sum;
+            buf[550] = ETX;
+
+            return buf;
+        }
+
         public static LEDTcpAdtronic SendEventOn(string ip, int port, string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink, EffectOpen effectopen, EffectClose effectclose, EffectSpeed effectspeed, StayTime staytime)
         {
             int checklenght = text.Length + textcolor.Count + backgroundcolor.Count + fontfamily.Count;
@@ -305,6 +345,45 @@ namespace IctSkCommon.LED
             return client;
         }
 
+        public static byte[] SendEventOnToBytes(string ip, int port, string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink, EffectOpen effectopen, EffectClose effectclose, EffectSpeed effectspeed, StayTime staytime)
+        {
+            int checklenght = text.Length + textcolor.Count + backgroundcolor.Count + fontfamily.Count;
+            if (!(checklenght == (text.Length * 4)))
+            {
+                throw new Exception("Non Match Text and Property");
+            }
+
+            byte[] buf = new byte[1024];
+            Array.Clear(buf, 0, buf.Length);
+
+            int len = 550;
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+
+            buf[3] = (byte)Command.EventOn;
+
+            buf[5] = (byte)effectopen;
+            buf[6] = (byte)staytime;
+            buf[7] = (byte)effectclose;
+            buf[8] = (byte)effectspeed;
+
+            byte[] textbytes = Encoding.Default.GetBytes(text);
+            byte[] textpropbytes = MakePropertyArray(text, textcolor, backgroundcolor, fontfamily, isblink);
+
+            Array.Copy(textbytes, 0, buf, 36, textbytes.Length);
+            Array.Copy(textpropbytes, 0, buf, 292, textbytes.Length);
+
+            byte CalcSum = 0;
+            for (int i = 0; i < len - 2; i++) CalcSum += buf[i];
+
+            buf[548] = CalcSum;
+            buf[549] = ETX;
+
+
+            return buf;
+        }
+
         public static LEDTcpAdtronic SendEventOff(string ip, int port)
         {
             byte[] buf = new byte[16];
@@ -333,6 +412,29 @@ namespace IctSkCommon.LED
             client.CheckResponse();
 
             return client;
+        }
+
+        public static byte[] SendEventOffToBytes(string ip, int port)
+        {
+            byte[] buf = new byte[16];
+            Array.Clear(buf, 0, buf.Length);
+
+            int len = 6;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+
+            buf[3] = (byte)Command.EventOff;
+
+            byte CalcSum = 0;
+            for (int i = 0; i < len - 2; i++) CalcSum += buf[i];
+
+            buf[4] = CalcSum;
+            buf[5] = ETX;
+
+
+            return buf;
         }
 
         public static LEDTcpAdtronic ClearRoom(string ip, int port)
@@ -364,6 +466,29 @@ namespace IctSkCommon.LED
             client.CheckResponse();
 
             return client;
+        }
+
+        public static byte[] ClearRoomToBytes(string ip, int port)
+        {
+            byte[] buf = new byte[16];
+            Array.Clear(buf, 0, buf.Length);
+            int len = 6;
+
+            buf[0] = STX;
+            buf[1] = (byte)(len >> 8);
+            buf[2] = (byte)len;
+            buf[3] = (byte)Command.RemoveAllRoom;
+
+            int sum = 0;
+
+            for (int i = 0; i < (len - 2); i++)
+                sum += buf[i];
+
+            buf[4] = (byte)sum;
+            buf[5] = ETX;
+
+
+            return buf;
         }
 
         static byte[] MakePropertyArray(string text, List<TextColor> textcolor, List<BackgroundColor> backgroundcolor, List<FontFamily> fontfamily, List<bool> isblink = null)
