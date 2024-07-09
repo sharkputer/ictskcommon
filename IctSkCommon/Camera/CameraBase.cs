@@ -19,6 +19,7 @@ namespace IctSkCommon.Camera
         WonWoo,
         Novitec,
         B1,
+        Onvif,
         Unknown,
     };
 
@@ -123,30 +124,39 @@ namespace IctSkCommon.Camera
         public async void SendPtzCommand(PTZCommand cmd,
             int nV1 = 0, int nV2 = 0, int nV3 = 0, int nV4 = 0, int nV5 = 0, int nV6 = 0)
         {
-            try
+            if (this.GetType() == typeof(CamOnvif))
             {
-                String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
-                if (strUri != "")
+                MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+            }
+            else
+            {
+                try
                 {
-                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
-                    request.Credentials = new NetworkCredential(UserID, UserPwd);
-
-                    HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
-
-                    if (response.StatusCode == HttpStatusCode.OK)
+                    String strUri = MakePtzUri(cmd, nV1, nV2, nV3, nV4, nV5, nV6);
+                    if (strUri != "")
                     {
+                        HttpWebRequest request = (HttpWebRequest)WebRequest.Create(strUri);
+                        request.Credentials = new NetworkCredential(UserID, UserPwd);
 
+                        HttpWebResponse response = (HttpWebResponse)await request.GetResponseAsync();
+
+                        if (response.StatusCode == HttpStatusCode.OK)
+                        {
+
+                        }
+
+                        response.Close();
+                        response.Dispose();
                     }
-
-                    response.Close();
-                    response.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    LogFile.WriteLog("[SendPtzCommand] Exception ==> " + ex.Message);
+                    return;
                 }
             }
-            catch (Exception ex)
-            {
-                LogFile.WriteLog("[SendPtzCommand] Exception ==> " + ex.Message);
-                return;
-            }
+
+
 
             return;
         }
@@ -276,6 +286,9 @@ namespace IctSkCommon.Camera
                 case CameraMaker.B1:
                     cam = new CamB1();
                     break;
+                case CameraMaker.Onvif:
+                    cam = new CamOnvif();
+                    break;
             }
 
             return cam;
@@ -290,6 +303,11 @@ namespace IctSkCommon.Camera
             cam.UserID = camInfo.UserID;
             cam.UserPwd = camInfo.UserPwd;
             cam.ModelName = camInfo.ModelName;
+
+            if (cam.GetType() == typeof(CamOnvif))
+            {
+                (cam as CamOnvif).InitClient();
+            }
 
             return cam;
         }
