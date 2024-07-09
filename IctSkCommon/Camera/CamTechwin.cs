@@ -199,7 +199,7 @@ namespace IctSkCommon.Camera
 
         public override String GetSnapshotUrl()
         {
-            return $"http://{IP}:{Port}//stw-cgi/video.cgi?msubmenu=snapshot&action=view";
+            return $"http://{IP}:{Port}/stw-cgi/video.cgi?msubmenu=snapshot&action=view";
         }
         public override void GetSnapshot(string filepath)
         {
