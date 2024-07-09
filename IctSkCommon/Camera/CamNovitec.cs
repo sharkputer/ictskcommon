@@ -1,9 +1,12 @@
-﻿using novitec.CameraAPI.CLR;
+﻿using IctSkCommon.Utils;
+using IctSkCommon.Utils.ThreadSafe;
+using novitec.CameraAPI.CLR;
 using novitec.CameraAPI.CLR.GenICam;
 using OpenCvSharp;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -25,6 +28,10 @@ namespace IctSkCommon.Camera
         }
         public override string GetRtspUrl(VideoStreamType sType = VideoStreamType.SubStream)
         {
+            if (sType == VideoStreamType.MainStream)
+            {
+                return $"rtsp://{IP}:{Port}/stream1";
+            }
             if (sType == VideoStreamType.SubStream)
             {
                 return $"rtsp://{IP}:{Port}/stream2";
@@ -60,11 +67,15 @@ namespace IctSkCommon.Camera
         novitec.CameraAPI.CLR.Camera Cam = null;
         CameraInterface CamIF = null;
         public List<System.Windows.Controls.Image> ShowImages = new List<System.Windows.Controls.Image>();
+        IEnumeration LineSelector = null;
+        IEnumeration LineSource = null;
+        IEnumeration FilterSwitcher = null;
+        IBoolean LineInverter = null;
+        IEnumeration ExposureAuto = null;
+        bool IsCurrentGray = false;
 
         //public delegate void ReceivedImageHandler(byte[] image);
         //public event ReceivedImageHandler ReceivedImage;
-
-        
 
         public void InitSDK()
         {
@@ -75,7 +86,7 @@ namespace IctSkCommon.Camera
             CheckError(err);
 
             err = DevManager.GetCameraHandleByIPAddress(IP, DevHandle);
-            CheckError(err);
+            CheckError(err); 
 
             Cam = new novitec.CameraAPI.CLR.Camera();
             err = Cam.Connect(DevHandle);
@@ -84,6 +95,13 @@ namespace IctSkCommon.Camera
             CamIF = new CameraInterface(Cam);
             CamIF.GetFeature<ICommand>("CheckExternaLensConnect").Execute();
             CamIF.GetFeature<IEnumeration>("ExternalLensSelector").SetIntValue(1);
+
+            LineSelector = CamIF.GetFeature<IEnumeration>("LineSelector");
+            LineSource = CamIF.GetFeature<IEnumeration>("LineSource");
+            LineInverter = CamIF.GetFeature<IBoolean>("LineInverter");
+            FilterSwitcher = CamIF.GetFeature<IEnumeration>("FilterSwitcher");
+            ExposureAuto = CamIF.GetFeature<IEnumeration>("ExposureAuto");
+            ExposureAuto.SetSymbolicValue("Continuous");
         }
 
         public void DeinitSDK()
@@ -108,7 +126,7 @@ namespace IctSkCommon.Camera
 
         bool isRun = false;
         Thread RecvThread = null;
-        public void StartReceiveImage()
+        public void StartReceiveImage(bool IsImgProc)
         {
             Cam.Start();
 
@@ -117,6 +135,13 @@ namespace IctSkCommon.Camera
             RecvThread = new Thread(DoRecv);
             RecvThread.IsBackground = true;
             RecvThread.Start();
+
+            IsUseProcessImage = IsImgProc;
+
+            if(IsUseProcessImage)
+            {
+                InitImgProc();
+            }
             //StartImageProc();
         }
 
@@ -132,76 +157,178 @@ namespace IctSkCommon.Camera
             RecvThread = null;
             Cam.Stop();
             //StopImageProc();
+
+            if(IsUseProcessImage)
+            {
+                DeinitImgProc();
+            }
+        }
+        #region [ pointor - img proc ]
+        BackgroundSubtractorMOG2 mog2 = null;
+
+        public void InitImgProc()
+        {
+            mog2 = BackgroundSubtractorMOG2.Create();
         }
 
+        public void DeinitImgProc()
+        {
+            mog2.Dispose();
+            mog2 = null;
+        }
+
+        public bool ImgProc(byte [] imgData)
+        {
+            if (mog2 == null)
+                return false;
+
+            using (Mat inImg = Mat.FromImageData(imgData))
+            using (Mat grayImg = new Mat()) 
+            using (Mat resizeImg = new Mat())
+            using (Mat fgMaskImg = new Mat())
+            {
+                // resize
+                System.Drawing.SizeF ResizeSize = new System.Drawing.SizeF(640, 480);
+                Cv2.Resize(inImg, resizeImg, new OpenCvSharp.Size(ResizeSize.Width, ResizeSize.Height));
+                Cv2.ImShow("resize", resizeImg);
+
+                // gray scale
+                Cv2.CvtColor(resizeImg, grayImg, ColorConversionCodes.RGB2GRAY);
+                Cv2.ImShow("gray", grayImg);
+
+                // mog2
+                mog2.Apply(grayImg, fgMaskImg);
+
+                Cv2.ImShow("result", fgMaskImg);
+                
+
+                Cv2.WaitKey(1);
+            }
+
+            return false;
+        }
+        #endregion
         private void DoRecv()
         {
             ImageConverter imgConv = new ImageConverter();
 
+            novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
+
             while (true)
             {
-                if (!isRun)
-                    break;
-                //DateTime dt = DateTime.Now;
-                novitec.CameraAPI.CLR.Image image = new novitec.CameraAPI.CLR.Image();
-                //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
-                Error err = Cam.GetImage(image); // Get image from frame buffer.
-                if (err.GetType() != ErrorType.NVT_OK)
-                {
-                    //Console.WriteLine($"Error - {err.GetDescription()}");
-                    continue;
-                }
-
-                byte[] imageData;
+                Stopwatch sw = new Stopwatch();
+                int lastbyteslength = 0;
 
                 try
                 {
-                    imageData = image.GetData();
-                }
-                catch (Exception ex)
-                {
-                    continue;
-                }
-             
-                image.Dispose();
+                    //LogFile.WriteLog("Test0");
+                    if (!isRun)
+                        break;
+                    //DateTime dt = DateTime.Now;
+                    //novitec.CameraAPI.CLR.Image rgbImage = new novitec.CameraAPI.CLR.Image();
+                    sw.Start();
+                    Error err = Cam.GetImage(image); // Get image from frame buffer.
 
-                //imageData = GetDiffImage(imageData);
-
-                //if (imageData == null)
-                //    continue;
-
-                CheckAndPutImage(imageData);
-
-
-
-
-                if (ShowImages.Count > 0)
-                {
-                    BitmapImage data = LoadImage(imageData);
-                    ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                    if (err.GetType() != ErrorType.NVT_OK)
                     {
-                        foreach (var ShowImage in ShowImages)
+                        //Console.WriteLine($"Error - {err.GetDescription()}");
+                        //LogFile.WriteLog($"Test0-1 index: {err.GetType()}, Desc : {err.GetDescription()}");
+                        sw = null;
+                        lastbyteslength = 0;
+                        continue;
+                    }
+
+                    byte[] imageData;
+
+                    //LogFile.WriteLog("Test1");
+
+                    try
+                    {
+
+                        imageData = image.GetData();
+                    }
+                    catch (Exception ex)
+                    {
+                        sw = null;
+                        lastbyteslength = 0;
+                        continue;
+                    }
+                    sw.Stop();
+                    lastbyteslength = imageData.Length;
+                    //if(IsUseProcessImage)
+                    //{
+                    //    ImgProc(imageData);
+                    //}
+
+                    //imageData = GetDiffImage(imageData);
+
+                    //if (imageData == null)
+                    //    continue;
+
+                    //LogFile.WriteLog("Test2");
+
+                    CheckAndPutImage(imageData);
+
+                    if (ShowImages.Count > 0)
+                    {
+                        using (OpenCvSharp.Mat orgImg = OpenCvSharp.Mat.FromImageData(imageData))
                         {
-                            ShowImage.Source = data;
+                            if (IsCurrentGray)
+                                OpenCvSharp.Cv2.CvtColor(orgImg, orgImg, OpenCvSharp.ColorConversionCodes.BGR2GRAY);
+
+                            BitmapImage data = LoadImage(orgImg.ToBytes());
+                            ShowImages[0].Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                            {
+                                foreach (var ShowImage in ShowImages)
+                                {
+                                    ShowImage.Source = data;
+                                }
+                            }));
                         }
-                    }));
+
+                    }
+
+                    //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+                    //{
+                    //    ShowImage.Source = LoadImage(imageData);
+                    //}));
+
+                    //if (ReceivedImage != null)
+                    //{
+                    //    ReceivedImage(imageData);
+                    //}
+
+                    //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
+
+
+                    //Task.Delay(TimeSpan.FromMilliseconds(200));
+                    //Thread.Sleep(2000);
                 }
+                catch(Exception ex)
+                {
+                    sw = null;
+                    LogFile.WriteLog($"Error DoRecv\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                }
+                finally
+                {
+                    //Task.Delay(TimeSpan.FromMilliseconds(100));
 
-                //ShowImage.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
-                //{
-                //    ShowImage.Source = LoadImage(imageData);
-                //}));
-
-                //if (ReceivedImage != null)
-                //{
-                //    ReceivedImage(imageData);
-                //}
-
-                //Console.WriteLine($"time : {(DateTime.Now - dt).TotalSeconds}");
-
-
-                Thread.Sleep(10);
+                    if (sw != null)
+                    {
+                        //LogFile.WriteLog($"Image Load Success in {sw.Elapsed.TotalSeconds}sec, image size is {lastbyteslength} bytes");
+                    }
+                    else
+                    {
+                        //LogFile.WriteLog($"Camera Image Load Failed");
+                    }
+  
+                    Thread.Sleep(50);
+                }
+                
             }
+
+
+            image.Dispose();
         }
 
         public static BitmapImage LoadImage(byte[] imageData)
@@ -225,9 +352,10 @@ namespace IctSkCommon.Camera
         #region [ Image Process Func ]
 
         DateTime LastPutImage_T = DateTime.Now;
-        TimeSpan PutImage_Interval = TimeSpan.FromMilliseconds(800);
+        TimeSpan PutImage_Interval = TimeSpan.FromMilliseconds(50);
         public bool IsUseProcessImage = false;
-        public ConcurrentQueue<byte[]> ProcessImage_Q = new ConcurrentQueue<byte[]>();
+        //public ConcurrentQueue<byte[]> ProcessImage_Q = new ConcurrentQueue<byte[]>();
+        public ConcurrentList<byte[]> ProcessImage_L = new ConcurrentList<byte[]>();
 
         //bool ContinueImageProc = false;
         //private void StartImageProc()
@@ -251,7 +379,8 @@ namespace IctSkCommon.Camera
 
             if (dt_sub >= PutImage_Interval)
             {
-                ProcessImage_Q.Enqueue(image);
+                //LogFile.WriteLog("Test3");
+                ProcessImage_L.Add(image);
                 LastPutImage_T = DateTime.Now;
             }
         }
@@ -495,6 +624,25 @@ namespace IctSkCommon.Camera
             }
 
             return null;
+        }
+
+        public void SetLight(bool IsOn)
+        {
+            IsCurrentGray = IsOn;
+
+            if (IsOn)
+            {
+                FilterSwitcher.SetSymbolicValue("BareGlass");
+                LineSelector.SetSymbolicValue("Line2");
+                LineSource.SetSymbolicValue("ExposureActive");
+                LineInverter.SetValue(false);                
+            }
+            else
+            {
+                FilterSwitcher.SetSymbolicValue("IRCutFilter");
+                LineSelector.SetSymbolicValue("Line2");
+                LineSource.SetSymbolicValue("Off");
+            }
         }
 
         #endregion

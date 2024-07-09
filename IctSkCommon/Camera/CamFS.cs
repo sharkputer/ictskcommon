@@ -103,10 +103,8 @@ namespace IctSkCommon.Camera
             {
                 case PTZCommand.PTZ_LeftUp:
                 case PTZCommand.PTZ_Up:
-                case PTZCommand.PTZ_RightUp:
                 case PTZCommand.PTZ_Left:
                 case PTZCommand.PTZ_Right:
-                case PTZCommand.PTZ_LeftDown:
                 case PTZCommand.PTZ_Down:
                 case PTZCommand.PTZ_RightDown:
                     {
@@ -130,6 +128,15 @@ namespace IctSkCommon.Camera
                             strPanTiltCmd = String.Format("&TiltSpeed={0}", tiltSpeed);
                         }
 
+                        strRet += String.Format("/api/ptz.cgi?PTZNumber=1{0}{1}", strPanTiltCmd, strZoomCmd);
+                    }
+                    break;
+                case PTZCommand.PTZ_RightUp:
+                case PTZCommand.PTZ_LeftDown:
+                    {
+                        panSpeed = nV1;
+                        tiltSpeed = nV2;
+                        strPanTiltCmd = String.Format("&TiltSpeed={0}&PanSpeed={1}", panSpeed, tiltSpeed);
                         strRet += String.Format("/api/ptz.cgi?PTZNumber=1{0}{1}", strPanTiltCmd, strZoomCmd);
                     }
                     break;

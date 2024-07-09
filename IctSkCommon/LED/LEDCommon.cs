@@ -96,6 +96,36 @@ namespace IctSkCommon.LED
 
                     return ret;
                 }
+
+                public static string TextEffect2String(Effect textEffect)
+                {
+                    switch (textEffect)
+                    {
+                        case Effect.Stop:
+                            return "효과 없음";
+                        case Effect.MoveLeft:
+                            return "왼쪽으로 슬라이드";
+                    }
+                    return null;
+                }
+                public static string TextEffectSpeed2String(EffectSpeed textEffectSpeed)
+                {
+                    switch (textEffectSpeed)
+                    {
+                        case EffectSpeed.Speed_1:
+                            return "1 (가장 느림)";
+                        case EffectSpeed.Speed_2:
+                            return "2";
+                        case EffectSpeed.Speed_3:
+                            return "3";
+                        case EffectSpeed.Speed_4:
+                            return "4";
+                        case EffectSpeed.Speed_5:
+                            return "5 (가장 빠름)";
+                    }
+                    return null;
+                }
+
             }
 
             public enum Command
